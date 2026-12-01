@@ -57,6 +57,7 @@ import za.co.neroland.nerocompanion.chip.ChipKind;
 import za.co.neroland.nerocompanion.chip.ChipRules;
 import za.co.neroland.nerocompanion.chip.ChipSlots;
 import za.co.neroland.nerocompanion.chip.ChipValidation;
+import za.co.neroland.nerocompanion.chip.SuitTender;
 import za.co.neroland.nerocompanion.hud.HudBoard;
 import za.co.neroland.nerocompanion.item.RemoteItem;
 import za.co.neroland.nerocompanion.network.payload.Payloads;
@@ -215,7 +216,9 @@ public abstract class CompanionEntity extends PathfinderMob {
     @Nullable
     private ChipSlots chipSlots;
     /** Game time of the last energy drain; drains stay on a 20-tick clock even when evaluations are forced. */
-    private long lastDrainTick = Long.MIN_VALUE;
+    private long lastDrainTick = -CompanionScheduler.EVALUATION_INTERVAL;
+    /** Game time of the last Suit Tender pass (transient; one pass per 20 ticks). */
+    private long lastTenderTick = -CompanionScheduler.EVALUATION_INTERVAL;
     /** Set at the start of each server {@link #aiStep()}: this tick's AI step is skipped by the throttle. */
     private boolean aiSkipped;
     /**
@@ -240,6 +243,8 @@ public abstract class CompanionEntity extends PathfinderMob {
     private static final AtomicBoolean BROKEN_WARNED = new AtomicBoolean();
     /** One WARN per server run for an unreadable job (job type only, never the data). */
     private static final AtomicBoolean JOB_WARNED = new AtomicBoolean();
+    /** One WARN per server run when a worn item's energy view fails (its class name only). */
+    private static final AtomicBoolean TENDER_WARNED = new AtomicBoolean();
 
     protected CompanionEntity(EntityType<? extends CompanionEntity> entityType, Level level) {
         super(entityType, level);
@@ -1296,11 +1301,15 @@ public abstract class CompanionEntity extends PathfinderMob {
         CompanionMode effective = this.effectiveMode();
         CompanionType def = this.type;
         long now = server.getGameTime();
-        if (def != null && now - this.lastDrainTick >= CompanionScheduler.EVALUATION_INTERVAL) {
+        if (def != null && CompanionScheduler.intervalElapsed(now, this.lastDrainTick)) {
             this.lastDrainTick = now;
             long[] drains = this.drains();
             this.energy.drainSecond(CompanionEnergy.activityFor(effective, this.isPerched(), this.isWorking()),
                     drains[0], drains[1]);
+        }
+        if (def != null && CompanionScheduler.intervalElapsed(now, this.lastTenderTick)) {
+            this.lastTenderTick = now;
+            this.tendSuit(owner, same, distanceSq, effective, limits);
         }
         if (low && owner != null && this.energy.takeLowAlert(limits.lowBatteryPercent())) {
             owner.sendSystemMessage(Component.translatable(homeReachable
@@ -1328,6 +1337,57 @@ public abstract class CompanionEntity extends PathfinderMob {
             HudBoard.forServer(server.getServer()).publish(this.ownerId, this.hudEntry(effective, low));
         }
         PersonalityHooks.get().onTick(this);
+    }
+
+    /**
+     * Suit Tender chip, once a second: top up the energy item the owner wears in the chest slot from this companion's
+     * battery, through Core's item energy lookup. The owner is the one resolved from this companion's owner id; only
+     * the chest slot is touched, and only energy goes in (nothing is written about the owner).
+     */
+    private void tendSuit(@Nullable ServerPlayer owner, boolean same, double distanceSq, CompanionMode effective,
+            CompanionLimits limits) {
+        if (owner == null
+                || !ChipEffects.has(this.activeChips, za.co.neroland.nerocompanion.chip.ChipKinds.SUIT_TENDER)) {
+            return;
+        }
+        ItemStack chest = owner.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST);
+        za.co.neroland.nerolandcore.energy.NeroEnergyStorage item =
+                za.co.neroland.nerolandcore.energy.ItemEnergyLookup.find(chest);
+        boolean asleep = this.throttle.sleeping() || effective == CompanionMode.SLEEP;
+        if (item == null || !SuitTender.eligible(new SuitTender.Facts(true, true, same, distanceSq, asleep, true),
+                limits.throttleDistance())) {
+            return;
+        }
+        double ratio = za.co.neroland.nerolandcore.energy.EnergyConversions.neroToForgeRatio();
+        long paid = 0L;
+        try {
+            long room = SuitTender.roomFe(item.getAmount(), item.getCapacity(), ratio);
+            long fe = SuitTender.feToGive(this.energy.stored(), this.energy.capacity(), limits.lowBatteryPercent(),
+                    room);
+            long offer = SuitTender.neFor(fe, ratio);
+            if (offer <= 0L) {
+                return;
+            }
+            long accepted = Math.min(offer, item.insert(offer, true));
+            long cost = SuitTender.feCost(accepted, ratio);
+            if (accepted <= 0L || !this.energy.tryPay(cost)) {
+                return;
+            }
+            paid = cost;
+            long moved = Math.max(0L, item.insert(accepted, false));
+            if (moved < accepted) {
+                this.energy.insert(cost - SuitTender.feCost(moved, ratio));
+            }
+            paid = 0L;
+        } catch (RuntimeException failure) {
+            if (paid > 0L) {
+                this.energy.insert(paid);
+            }
+            if (TENDER_WARNED.compareAndSet(false, true)) {
+                NeroCompanionCommon.LOGGER.warn("[NeroCompanion] Suit Tender skipped a worn item ({} failed: {})",
+                        item.getClass().getName(), failure.getClass().getSimpleName());
+            }
+        }
     }
 
     /**

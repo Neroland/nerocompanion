@@ -930,7 +930,7 @@ CHIPS = {  # kind -> (category, tiers)
     "vitality": ("stat", 3), "guard_protocol": ("capability", 1), "ore_filter": ("capability", 1),
     "auto_deposit": ("capability", 1), "cargo_rack": ("capability", 1), "lamp": ("capability", 1), "salvage": ("capability", 1),
     "silent_running": ("capability", 1), "rad_shielding": ("capability", 1), "chatterbox": ("cosmetic", 1), "hush": ("cosmetic", 1),
-    "emote_pack": ("cosmetic", 1), "sparkle_trail": ("cosmetic", 1),
+    "emote_pack": ("cosmetic", 1), "sparkle_trail": ("cosmetic", 1), "suit_tender": ("capability", 1),
 }
 # a per-kind 3x3 mark inside the band so kinds within a category differ (shapes only, never a letter)
 KIND_MARK = {
@@ -940,6 +940,7 @@ KIND_MARK = {
     "cargo_rack": ["###", "###", "###"], "lamp": [".#.", "###", "..."], "salvage": ["#..", ".#.", "..#"],
     "silent_running": ["...", "###", "..."], "rad_shielding": ["#.#", ".#.", "#.#"], "chatterbox": ["###", "#..", "#.."],
     "hush": ["...", ".#.", "..."], "emote_pack": ["#.#", "...", ".#."], "sparkle_trail": ["..#", ".#.", "#.."],
+    "suit_tender": ["#.#", "###", "###"],
 }
 
 

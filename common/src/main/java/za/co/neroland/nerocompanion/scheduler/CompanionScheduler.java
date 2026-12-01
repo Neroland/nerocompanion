@@ -96,6 +96,15 @@ public final class CompanionScheduler {
         return new Throttle(Throttle.State.FULL, Throttle.Reason.NEAR_OWNER);
     }
 
+    /**
+     * Whether at least one {@value #EVALUATION_INTERVAL}-tick interval has passed since {@code lastTick}.
+     * Start clocks at {@code -EVALUATION_INTERVAL} (not {@code Long.MIN_VALUE}: {@code now - Long.MIN_VALUE}
+     * overflows to a negative number and the interval would never be due).
+     */
+    public static boolean intervalElapsed(long now, long lastTick) {
+        return now - lastTick >= EVALUATION_INTERVAL;
+    }
+
     /** Whether this tick is the companion's evaluation tick (once per {@value #EVALUATION_INTERVAL}). */
     public static boolean isEvaluationTick(long tickCount, int entityId) {
         return Math.floorMod(tickCount + entityId, EVALUATION_INTERVAL) == 0;

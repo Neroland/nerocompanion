@@ -13,8 +13,8 @@ import za.co.neroland.nerocompanion.entity.CompanionMode;
 import za.co.neroland.nerocompanion.entity.type.ChipCategory;
 
 /**
- * The chip registry: eighteen kinds (six stat families with tiers I-III, eight capability, four cosmetic), thirty
- * items. A code registry because every chip is an item, items register statically, and the client needs a chip's
+ * The chip registry: nineteen kinds (six stat families with tiers I-III, nine capability, four cosmetic), thirty-one
+ * items. Append-only: a new kind goes at the end (Suit Tender, 0.9.0), so existing ids and orders never move. A code registry because every chip is an item, items register statically, and the client needs a chip's
  * category, tier and effect for tooltips without a definitions payload. What a modpack may retune - which chips
  * cannot be fitted together - is data ({@link ChipRules}).
  */
@@ -49,6 +49,10 @@ public final class ChipKinds {
     public static final ChipKind EMOTE_PACK = cosmetic("emote_pack");
     public static final ChipKind SPARKLE_TRAIL = cosmetic("sparkle_trail");
 
+    // --- added in 0.9.0 (appended; capability) -----------------------------------------------------
+    /** Tops up the energy item the owner wears in the chest slot from the companion's battery ({@link SuitTender}). */
+    public static final ChipKind SUIT_TENDER = capability("suit_tender");
+
     private ChipKinds() {
     }
 
@@ -72,7 +76,7 @@ public final class ChipKinds {
         return kind;
     }
 
-    /** Every kind, in creative-tab order (stat, capability, cosmetic). */
+    /** Every kind, in registration (and creative-tab) order: stat, capability, cosmetic, then later additions. */
     public static List<ChipKind> all() {
         return List.copyOf(BY_ID.values());
     }

@@ -41,6 +41,21 @@ Blank Chip plus the reagent.
 | Salvage | compass | Gathers your dropped items when you die, on any companion |
 | Silent Running | white wool | No chatter, no work sounds, no sparkles |
 | Radiation Shielding | obsidian | Ignores radiation hazards (Nerospace worlds) |
+| Suit Tender | iron chestplate | Tops up the powered chestplate you wear from the companion's battery (see below) |
+
+### Suit Tender
+
+Once a second, a companion with the Suit Tender chip moves up to **400 FE** from its own battery into the chestplate
+you are wearing, if that chestplate stores Neroland energy (a powered space suit, for example). It only tends:
+
+- **you**, its owner, while you are online, in the same dimension and within the server's `throttleDistance`
+  (32 blocks by default);
+- your **chest slot** and nothing else, and only by adding energy - nothing about you is written onto the item;
+- while it is **awake**: a sleeping companion, or one in Sleep mode, does not tend.
+
+It never drains itself below its low-battery level plus 20 %, so tending never sends it home or to sleep. Charge it
+on a Pad, in a Bay or with the Hand Crank as usual. The server's energy ratio converts the companion's FE into the
+chestplate's energy, rounded so no energy is created.
 
 ## Cosmetic chips
 

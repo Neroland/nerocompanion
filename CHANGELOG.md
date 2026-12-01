@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-11-28
+
+### Added
+
+- **Suit Tender Chip** (Blank Chip + iron chestplate), a new capability chip. While you are online, in the same
+  dimension and within 32 blocks of the companion (the server's `throttleDistance`), it tops up the powered
+  chestplate you are wearing from the companion's own battery, a trickle of up to 400 FE a second. It works with any
+  chestplate that stores Neroland energy, only ever touches your chest slot, and only adds energy: nothing about
+  you is written onto the item. The companion keeps 20 % more than its low-battery level for itself, so tending
+  never sends it home or to sleep, and it stops while the companion is asleep.
+
+### Fixed
+
+- Companions now use up battery while idle and working, as designed. Before this fix their battery never ran down, so expect to recharge them at a Pad, Bay or Hand Crank.
+
 ## [0.8.1]
 
 - Fabric supports Minecraft 1.20 through 1.20.6. Forge supports 1.20 through 1.20.4 and 1.20.6. NeoForge supports 1.20.4 through 1.20.6, with the Forge jar for legacy NeoForge 1.20.1.

@@ -40,14 +40,14 @@ class ChipValidationTest {
     }
 
     @Test
-    void registryHasEighteenKindsAndThirtyItems() {
-        assertEquals(18, ChipKinds.all().size());
-        assertEquals(30, ChipKinds.itemCount());
+    void registryHasNineteenKindsAndThirtyOneItems() {
+        assertEquals(19, ChipKinds.all().size());
+        assertEquals(31, ChipKinds.itemCount());
         long stat = ChipKinds.all().stream().filter(k -> k.category() == ChipCategory.STAT).count();
         long capability = ChipKinds.all().stream().filter(k -> k.category() == ChipCategory.CAPABILITY).count();
         long cosmetic = ChipKinds.all().stream().filter(k -> k.category() == ChipCategory.COSMETIC).count();
         assertEquals(6, stat);
-        assertEquals(8, capability);
+        assertEquals(9, capability);
         assertEquals(4, cosmetic);
         Set<String> items = new HashSet<>();
         for (ChipKind kind : ChipKinds.all()) {
@@ -55,6 +55,17 @@ class ChipValidationTest {
                 assertTrue(items.add(kind.itemName(tier)), "duplicate item name " + kind.itemName(tier));
             }
         }
+    }
+
+    @Test
+    void suitTenderIsAppendedLastAsASingleTierCapabilityChip() {
+        List<ChipKind> all = ChipKinds.all();
+        assertEquals(ChipKinds.SUIT_TENDER, all.get(all.size() - 1));
+        assertEquals(ChipKinds.SPARKLE_TRAIL, all.get(all.size() - 2));
+        assertEquals(ChipCategory.CAPABILITY, ChipKinds.SUIT_TENDER.category());
+        assertEquals("suit_tender_chip", ChipKinds.SUIT_TENDER.itemName(1));
+        assertTrue(ChipKinds.SUIT_TENDER.coreType().isEmpty());
+        assertTrue(ChipKinds.SUIT_TENDER.unlocks().isEmpty());
     }
 
     @Test

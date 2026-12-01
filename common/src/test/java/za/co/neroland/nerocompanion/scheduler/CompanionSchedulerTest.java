@@ -9,6 +9,21 @@ import org.junit.jupiter.api.Test;
 /** The throttle schedule. */
 class CompanionSchedulerTest {
 
+    @Test
+    void intervalClockStartingAtMinusIntervalIsDueOnFirstTick() {
+        long start = -CompanionScheduler.EVALUATION_INTERVAL;
+        assertTrue(CompanionScheduler.intervalElapsed(0L, start));
+        assertTrue(CompanionScheduler.intervalElapsed(123_456L, start));
+        assertFalse(CompanionScheduler.intervalElapsed(10L, 0L));
+        assertTrue(CompanionScheduler.intervalElapsed(20L, 0L));
+    }
+
+    @Test
+    void longMinValueClockIsNeverDue() {
+        // Regression guard: the old drain clock started at Long.MIN_VALUE, and the subtraction overflows.
+        assertFalse(CompanionScheduler.intervalElapsed(1_000L, Long.MIN_VALUE));
+    }
+
     private static final CompanionLimits LIMITS = CompanionLimits.DEFAULTS;
 
     private static Throttle at(double distance) {
