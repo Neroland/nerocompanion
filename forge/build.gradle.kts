@@ -25,6 +25,11 @@ fun prop(name: String): String? = findProperty(name)?.toString()?.takeIf { it.is
 
 // MC version comes from the Stonecutter node (e.g. :forge:26.1.2), not a global property.
 val mc: String = stonecutter.current.version
+// A cell neroeconomy has no build for compiles against a neighbouring line (neroeconomy_mc_* in gradle.properties).
+val neroeconomyMc = (findProperty("neroeconomy_mc_forge_$mc") ?: findProperty("neroeconomy_mc_$mc") ?: mc).toString()
+// The other optional siblings use the same neighbour mapping (<sibling>_mc_<mc>, else siblings_mc_<mc>).
+fun siblingMc(sibling: String): String = (findProperty("${sibling}_mc_forge_$mc") ?: findProperty("${sibling}_mc_$mc")
+    ?: findProperty("siblings_mc_forge_$mc") ?: findProperty("siblings_mc_$mc") ?: mc).toString()
 val preComponents = stonecutter.eval(mc, "<1.20.5")
 if (preComponents) {
     apply(plugin = "net.minecraftforge.renamer")
@@ -150,11 +155,11 @@ dependencies {
 
     // NeroEconomy — OPTIONAL. compileOnly: never bundled, never a hard requirement. Only the economy bridge
     // class imports it, and only after isModLoaded("neroeconomy"), so NeroCompanion runs without it.
-    compileOnly("za.co.neroland.neroeconomy:neroeconomy-forge-$mc:$neroeconomyVersion")
+    compileOnly("za.co.neroland.neroeconomy:neroeconomy-forge-$neroeconomyMc:$neroeconomyVersion")
     // NeroColonies, NeroFactions, NeroLogistics, NeroSecurity, Nerospace — OPTIONAL façades (compat/<sibling>, decision 020). compileOnly and
     // non-transitive, so a sibling's POM never changes the Core on the compile classpath.
     listOf("nerocolonies", "nerofactions", "nerologistics", "nerosecurity", "nerospace").forEach { sibling ->
-        compileOnly("za.co.neroland.$sibling:$sibling-forge-$mc:${rootProp(sibling + "_version")}") {
+        compileOnly("za.co.neroland.$sibling:$sibling-forge-${siblingMc(sibling)}:${rootProp(sibling + "_version")}") {
             isTransitive = false
         }
     }

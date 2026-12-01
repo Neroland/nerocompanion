@@ -14,7 +14,9 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 //?}
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+//? if >=1.20.4 {
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+//?}
 import net.neoforged.neoforge.common.NeoForge;
 
 import za.co.neroland.nerocompanion.NeroCompanionCommon;
@@ -42,10 +44,18 @@ public final class NeoForgeClientSetup {
     public static void init(IEventBus modEventBus) {
         CompanionClient.init();
         modEventBus.addListener(NeoForgeClientSetup::onRegisterEntityRenderers);
+        //? if >=1.20.4 {
         modEventBus.addListener((RegisterMenuScreensEvent event) -> {
             event.register(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
             event.register(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
         });
+        //?} else {
+        /*// NeoForge 20.2 / 20.3 have no RegisterMenuScreensEvent: screens go through vanilla MenuScreens in client setup.
+        modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() -> {
+            net.minecraft.client.gui.screens.MenuScreens.register(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
+        }));
+        *///?}
         //? if >=1.20.5 {
         modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroCompanionCommon.MOD_ID, "companion_hud"),
