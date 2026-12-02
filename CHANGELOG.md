@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Forge: the bundled Sentry is the same version (8.64.0) the mod compiles against instead of 8.45.0.
 - Forge 1.20-1.20.4: the jar manifest now names the mixin config (with its refmap), as Forge before 1.20.5
   expects.
+- Fabric 1.20.6: the build compiles against JEI's common API only, since JEI publishes no Fabric intermediary
+  artifacts for that line.
 
 ## [0.10.0]
 
