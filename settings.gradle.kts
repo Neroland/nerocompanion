@@ -55,7 +55,7 @@ stonecutter {
         // (1.21.8 covers 1.21.7-1.21.8, 1.21.10 covers 1.21.9-1.21.10) - see mc_floor_<v> in gradle.properties.
         val mcVersions = providers.gradleProperty("mc_versions").get().split(',')
         branch("fabric") { versions(mcVersions) }
-        branch("neoforge") { versions(mcVersions.filter { it !in listOf("1.20", "1.20.1", "1.20.2", "1.20.3") }) }
+        branch("neoforge") { versions(mcVersions.filter { it !in listOf("1.20", "1.20.1") }) }
         branch("forge") { versions(mcVersions.filter { it != "1.20.5" }) }
         vcsVersion = "26.2"   // reset point for commits / default checkout
     }

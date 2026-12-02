@@ -19,6 +19,11 @@ fun prop(name: String): String? = findProperty(name)?.toString()?.takeIf { it.is
 
 // MC version comes from the Stonecutter node (e.g. :neoforge:26.1.2), not a global property.
 val mc: String = stonecutter.current.version
+// A cell neroeconomy has no build for compiles against a neighbouring line (neroeconomy_mc_* in gradle.properties).
+val neroeconomyMc = (findProperty("neroeconomy_mc_neoforge_$mc") ?: findProperty("neroeconomy_mc_$mc") ?: mc).toString()
+// The other optional siblings use the same neighbour mapping (<sibling>_mc_<mc>, else siblings_mc_<mc>).
+fun siblingMc(sibling: String): String = (findProperty("${sibling}_mc_neoforge_$mc") ?: findProperty("${sibling}_mc_$mc")
+    ?: findProperty("siblings_mc_neoforge_$mc") ?: findProperty("siblings_mc_$mc") ?: mc).toString()
 val neoVersion = prop("neo_version_$mc")
 val jeiMc = if (mc == "1.20.5") "1.20.6" else mc
 val jeiVersion = prop("jei_version_$jeiMc")
@@ -107,6 +112,15 @@ dependencies {
 
 tasks.named<Test>("test") {
     useJUnitPlatform()
+    // Minecraft 1.20.2's registries refuse to initialise without a game bootstrap, which these plain-JVM tests
+    // do not run. The suites that build registry keys run on every other cell.
+    if (mc == "1.20.2") {
+        filter {
+            excludeTestsMatching("za.co.neroland.nerocompanion.compat.FacadeIsolationTest")
+            excludeTestsMatching("za.co.neroland.nerocompanion.entity.CompanionRecordTest")
+            excludeTestsMatching("za.co.neroland.nerocompanion.map.CompanionMapLayerProviderTest")
+        }
+    }
 }
 
 dependencies {
@@ -116,17 +130,17 @@ dependencies {
 
     // NeroEconomy — OPTIONAL. compileOnly: never bundled, never a hard requirement. Only the economy bridge
     // class imports it, and only after isModLoaded("neroeconomy"), so NeroCompanion runs without it.
-    compileOnly("za.co.neroland.neroeconomy:neroeconomy-neoforge-$mc:$neroeconomyVersion")
+    compileOnly("za.co.neroland.neroeconomy:neroeconomy-neoforge-$neroeconomyMc:$neroeconomyVersion")
     // NeroColonies, NeroFactions, NeroLogistics, NeroSecurity, Nerospace — OPTIONAL façades (compat/<sibling>, decision 020). compileOnly and
     // non-transitive, so a sibling's POM never changes the Core on the compile classpath.
     listOf("nerocolonies", "nerofactions", "nerologistics", "nerosecurity", "nerospace").forEach { sibling ->
-        compileOnly("za.co.neroland.$sibling:$sibling-neoforge-$mc:${rootProp(sibling + "_version")}") {
+        compileOnly("za.co.neroland.$sibling:$sibling-neoforge-${siblingMc(sibling)}:${rootProp(sibling + "_version")}") {
             isTransitive = false
         }
     }
     // Dev clients load NeroEconomy only with -PwithNeroEconomy; the default run proves it stays optional.
     if (project.hasProperty("withNeroEconomy")) {
-        runtimeOnly("za.co.neroland.neroeconomy:neroeconomy-neoforge-$mc:$neroeconomyVersion")
+        runtimeOnly("za.co.neroland.neroeconomy:neroeconomy-neoforge-$neroeconomyMc:$neroeconomyVersion")
     }
 
     // Sentry SDK embedded via NeoForge JarJar so players need no extra download (JarJar dedupes if
@@ -179,15 +193,25 @@ val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata"
             name = "mods.toml"
             filter { line: String -> line.replace("type = \"required\"", "mandatory = true")
                                  .replace("type = \"optional\"", "mandatory = false") }
+            // NeoForge before 20.4 has no [[mixins]] table: the config is declared in the jar manifest instead.
+            if (stonecutter.eval(mc, "<1.20.4")) {
+                filter { line: String -> if (line == "[[mixins]]" || line == "config = \"nerocompanion-common.mixins.json\"") "" else line }
+            }
         }
     }
     into(layout.buildDirectory.dir("generated/sources/modMetadata"))
 }
 sourceSets.main.get().resources.srcDir(generateModMetadata)
 
-// NeoForge 20.5's POM predates the ModDevGradle variants. The original userdev jar supplies the
-// game patches and the original POM supplies dependencies for the compile and test classpaths.
-if (mc == "1.20.5") {
+if (stonecutter.eval(mc, "<1.20.4")) {
+    tasks.named<Jar>("jar") {
+        manifest.attributes(mapOf("MixinConfigs" to "nerocompanion-common.mixins.json"))
+    }
+}
+
+// These NeoForge POMs (20.2, 20.3, 20.5) predate the ModDevGradle variants. The original userdev jar supplies
+// the game patches and the original POM supplies dependencies for the compile and test classpaths.
+if (mc in listOf("1.20.2", "1.20.3", "1.20.5")) {
     dependencies.components.withModule("net.neoforged:neoforge") {
         val details = this
         if (details.id.version == neoVersion) {

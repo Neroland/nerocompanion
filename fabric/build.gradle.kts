@@ -22,6 +22,11 @@ fun prop(name: String): String? = findProperty(name)?.toString()?.takeIf { it.is
 
 // MC version comes from the Stonecutter node (e.g. :fabric:26.1.2), not a global property.
 val mc: String = stonecutter.current.version
+// A cell neroeconomy has no build for compiles against a neighbouring line (neroeconomy_mc_* in gradle.properties).
+val neroeconomyMc = (findProperty("neroeconomy_mc_fabric_$mc") ?: findProperty("neroeconomy_mc_$mc") ?: mc).toString()
+// The other optional siblings use the same neighbour mapping (<sibling>_mc_<mc>, else siblings_mc_<mc>).
+fun siblingMc(sibling: String): String = (findProperty("${sibling}_mc_fabric_$mc") ?: findProperty("${sibling}_mc_$mc")
+    ?: findProperty("siblings_mc_fabric_$mc") ?: findProperty("siblings_mc_$mc") ?: mc).toString()
 // Minecraft before 26.1 ships obfuscated, so those cells need mappings and a remapped jar.
 val obfuscated = mc.startsWith("1.")
 apply(plugin = if (obfuscated) "net.fabricmc.fabric-loom-remap" else "net.fabricmc.fabric-loom")
@@ -126,20 +131,20 @@ dependencies {
     // class imports it, and only after isModLoaded("neroeconomy"), so NeroCompanion runs without it.
     // 1.21.x: NeroEconomy's published jar is intermediary-mapped, so Loom remaps it (modCompileOnly).
     if (obfuscated) {
-        "modCompileOnly"("za.co.neroland.neroeconomy:neroeconomy-fabric-$mc:$neroeconomyVersion")
+        "modCompileOnly"("za.co.neroland.neroeconomy:neroeconomy-fabric-$neroeconomyMc:$neroeconomyVersion")
     } else {
-        compileOnly("za.co.neroland.neroeconomy:neroeconomy-fabric-$mc:$neroeconomyVersion")
+        compileOnly("za.co.neroland.neroeconomy:neroeconomy-fabric-$neroeconomyMc:$neroeconomyVersion")
     }
     // NeroColonies, NeroFactions, NeroLogistics, NeroSecurity, Nerospace — OPTIONAL façades (compat/<sibling>, decision 020). compileOnly
     // (remapped on 1.21.x) and non-transitive, so a sibling's POM never changes the Core on the compile classpath.
     listOf("nerocolonies", "nerofactions", "nerologistics", "nerosecurity", "nerospace").forEach { sibling ->
-        (if (obfuscated) "modCompileOnly" else "compileOnly")("za.co.neroland.$sibling:$sibling-fabric-$mc:${rootProp(sibling + "_version")}") {
+        (if (obfuscated) "modCompileOnly" else "compileOnly")("za.co.neroland.$sibling:$sibling-fabric-${siblingMc(sibling)}:${rootProp(sibling + "_version")}") {
             isTransitive = false
         }
     }
     // Dev clients load NeroEconomy only with -PwithNeroEconomy; the default run proves it stays optional.
     if (project.hasProperty("withNeroEconomy")) {
-        (if (obfuscated) "modRuntimeOnly" else "runtimeOnly")("za.co.neroland.neroeconomy:neroeconomy-fabric-$mc:$neroeconomyVersion")
+        (if (obfuscated) "modRuntimeOnly" else "runtimeOnly")("za.co.neroland.neroeconomy:neroeconomy-fabric-$neroeconomyMc:$neroeconomyVersion")
     }
 
     // Sentry SDK (telemetry/NeroCompanionTelemetry): compile against it + embed it as a jar-in-jar so the
