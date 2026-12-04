@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Create compatibility (optional data, loaded only when Create is installed): the Companion Bay is tagged
+  `create:non_movable`. The recovery ledger records parked companions by their Bay's position, so a contraption
+  may no longer carry a Bay and its parked companions away from that record. See the wiki page
+  *Create compatibility*.
+
+### Changed
+
+- Dependencies: Neroland Core 1.26.4; the optional sibling APIs move to their latest releases (NeroColonies
+  0.11.0, NeroEconomy 0.9.2, NeroFactions 0.10.3, NeroLogistics 0.10.2, NeroSecurity 0.9.2, Nerospace 2.8.0); and
+  the newest NeoForge, Forge and Fabric API patch builds on each Minecraft line.
+
 ## [0.10.2] - 2026-12-03
 
 ### Changed
