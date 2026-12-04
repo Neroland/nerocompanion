@@ -1,7 +1,7 @@
 # NeroCompanion Wiki
 
 Fabric supports Minecraft 1.20 through 1.20.6. Forge supports 1.20 through 1.20.4 and 1.20.6. NeoForge supports 1.20.2 through 1.20.6, with the Forge jar for legacy NeoForge 1.20.1.
-Use Neroland Core 1.24.0 or newer (below 2.0) for the same Minecraft version and loader.
+Use Neroland Core 1.26.4 or newer (below 2.0) for the same Minecraft version and loader.
 
 
 Personal drones, helper bots and a scrap pet for the Neroland sci-fi Minecraft mods. Built on **Neroland Core**.
@@ -29,6 +29,7 @@ Version `0.7.0-beta.1`.
 - [Config](Config.md) - every setting with its default
 - [Server Admin](Server-Admin.md) - limits, PvP, claims, the budget command, the gallery, releasing stuck companions
 - [Compatibility](Compatibility.md) - what each Neroland mod adds; adding companion types, skins and hats with data
+- [Create compatibility](Create-Compatibility.md) - the optional contraption tag for the Create mod
 - [Privacy](Privacy.md) - what is stored, export, erasure and opt-outs
 - [NeroLink](NeroLink.md) - the phone app, notifications (off by default)
 - [NeroEconomy integration](NeroEconomy-Integration.md) · [NeroQuests integration](NeroQuests-Integration.md)
