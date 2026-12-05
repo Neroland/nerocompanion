@@ -64,10 +64,13 @@ class CompanionEnergyTest {
             }
         }
         assertEquals(1, alerts);
+        assertFalse(energy.lowAlertArmed(), "fired: the map alert stays until the charge is back");
         energy.insert(CAPACITY / 4); // 25 %: not re-armed yet
+        assertFalse(energy.lowAlertArmed());
         energy.drainSecond(CompanionEnergy.Activity.ACTIVE, IDLE, (CAPACITY / 4) - 100);
         assertFalse(energy.takeLowAlert(CompanionEnergy.DEFAULT_LOW_PERCENT));
         energy.insert(CAPACITY); // full: re-armed
+        assertTrue(energy.lowAlertArmed(), "charged again: the map alert clears");
         energy.drainSecond(CompanionEnergy.Activity.ACTIVE, IDLE, CAPACITY - 100);
         assertTrue(energy.takeLowAlert(CompanionEnergy.DEFAULT_LOW_PERCENT));
     }

@@ -75,7 +75,8 @@ unlocks are progression flags in Neroland Core's store, covered by Core's own PR
 keeps its own data (device tokens and notification settings) and documents it itself.
 
 Alerts about your companions (low battery, lost, back, salvage held, bond level 2-4) name the companion's type and
-the name you gave it, nothing else: never a position, a dimension, an id or another player's name. They are stored
+the name you gave it, nothing else: never a position, a dimension, an id or another player's name (the in-game map's
+located alerts, below, are separate and are never stored). They are stored
 by Neroland Core (for NeroLink to show), which deletes them when you are erased. The NeroLink push notification sent
 with each one carries the same text (for salvage also the minutes left) and a link that names only the companion;
 NeroCompanion keeps a one-minute, memory-only note of what it last sent you so it does not repeat itself. The app
@@ -84,7 +85,15 @@ only ever sees your own companions, and never a coordinate.
 The one exception is the map. Through Neroland Core's map API, a map mod (and, through that map mod's own NeroLink
 module, its app) can show you where your own companions are, where a lost one was last seen, and where your home Bays
 are. Only you see them; positions are read from the Recovery ledger and the loaded companion on each request and
-NeroCompanion stores nothing new for it.
+NeroCompanion stores nothing new for it. Since 0.11.0 the map can also show:
+
+- the battery range of your own active companion with the lowest charge, and your own Bays and Charging Pads to
+  recharge at (computed on each request, sent only to you, never stored);
+- a located alert where your companion was lost or ran low on battery, sent only to you (the companion's owner) and
+  only to the in-game map, so it is shown even with push off (it is not a push and never reaches NeroLink from
+  NeroCompanion). Neroland Core passes it on and forgets it; NeroCompanion stores nothing for it and clears it when
+  the companion is back or charged;
+- a card for one of your companions: the same roster row the app shows you, asked as you.
 
 With `/nscomp privacy push off`, NeroCompanion sends nothing at all about your companions to NeroLink: no push and no
 alert, so the app's alert list shows none from NeroCompanion (the companion list still shows how they are). With push

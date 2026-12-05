@@ -45,6 +45,12 @@ public final class CompanionLinkModule {
     public static final String SECTION_SALVAGE = "salvage";
     public static final String SECTION_BAY = "bay";
     public static final String ACTION_COMPANION = "companion";
+    /**
+     * Optional {@code roster} parameter (0.11.0, additive): a companion id the roster gives its owner. With it the
+     * roster lists only that one of the requester's companions (none when it is not theirs or not known), in the
+     * same row shape. A map marker card uses it.
+     */
+    public static final String PARAM_COMPANION = "companion";
 
     public static final List<String> SECTIONS = List.of(SECTION_ROSTER, SECTION_SALVAGE, SECTION_BAY);
     public static final List<String> ACTIONS = List.of(ACTION_COMPANION);

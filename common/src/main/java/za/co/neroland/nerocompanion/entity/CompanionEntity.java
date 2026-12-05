@@ -206,6 +206,8 @@ public abstract class CompanionEntity extends PathfinderMob {
     private boolean chargeNoted;
     private final java.util.EnumSet<za.co.neroland.nerocompanion.progression.CompanionProgress.Work> workNoted =
             java.util.EnumSet.noneOf(za.co.neroland.nerocompanion.progression.CompanionProgress.Work.class);
+    /** A low-battery map alert was raised this session and not yet cleared (memory only, never saved). */
+    private boolean lowBatteryMapAlert;
     /** Off-world flight speed factor last applied (1.0 on Earth; see compat.nerospace.OffWorldRules). */
     private double flightFactor = 1.0D;
 
@@ -1318,6 +1320,13 @@ public abstract class CompanionEntity extends PathfinderMob {
             // Once per discharge (re-armed above 50 %), like the action-bar line.
             CompanionAlerts.raise(server.getServer(), this.ownerId, AlertText.Kind.LOW_BATTERY, this.companionId,
                     this.typeId(), this.name);
+            // The owner's map pins where it ran low (Core 1.27.0 located alert); cleared once it is charged again.
+            za.co.neroland.nerocompanion.map.CompanionMapAlerts.lowBattery(this.ownerId, this.companionId,
+                    Recovery.at(this));
+            this.lowBatteryMapAlert = true;
+        } else if (this.lowBatteryMapAlert && this.energy.lowAlertArmed()) {
+            this.lowBatteryMapAlert = false;
+            za.co.neroland.nerocompanion.map.CompanionMapAlerts.charged(this.ownerId, this.companionId);
         }
 
         // Gathering death drops with the owner elsewhere: only the salvage goal (no work, follow or idle goals).

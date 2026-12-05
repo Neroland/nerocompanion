@@ -134,6 +134,11 @@ public final class CompanionEnergy {
         return accepted;
     }
 
+    /** Whether the low-battery alert is armed (charge has not fallen low since it last climbed back above 50 %). */
+    public boolean lowAlertArmed() {
+        return this.lowAlertArmed;
+    }
+
     /** After a load: arm the alert only if not already low (a companion saved low has already alerted). */
     public void restoreAlertState(int lowPercent) {
         this.lowAlertArmed = !isLow(lowPercent);

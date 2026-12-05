@@ -69,7 +69,8 @@ public final class CompanionLinkSnapshots implements LinkSnapshotProvider {
             return new JsonObject();
         }
         return switch (section) {
-            case CompanionLinkModule.SECTION_ROSTER -> roster(world, playerId);
+            case CompanionLinkModule.SECTION_ROSTER -> roster(world, playerId,
+                    params == null ? null : params.get(CompanionLinkModule.PARAM_COMPANION));
             case CompanionLinkModule.SECTION_SALVAGE -> salvage(world, playerId);
             case CompanionLinkModule.SECTION_BAY -> bay(world, playerId);
             default -> new JsonObject();
@@ -81,6 +82,14 @@ public final class CompanionLinkSnapshots implements LinkSnapshotProvider {
     // =================================================================================================
 
     static JsonObject roster(CompanionLinkView world, UUID owner) {
+        return roster(world, owner, null);
+    }
+
+    /**
+     * The roster, or with {@code only} (a companion id as text) just that one of the requester's own companions:
+     * the filter runs over the owner-scoped entries, so another player's id or an unknown one gives an empty list.
+     */
+    static JsonObject roster(CompanionLinkView world, UUID owner, String only) {
         JsonObject out = new JsonObject();
         JsonArray rows = new JsonArray();
         out.addProperty("asOf", world == null ? System.currentTimeMillis() : world.nowMillis());
@@ -90,6 +99,9 @@ public final class CompanionLinkSnapshots implements LinkSnapshotProvider {
         }
         Optional<HomePos> ownerAt = world.ownerAt(owner);
         for (LedgerEntry entry : own(world, owner)) {
+            if (only != null && !only.equals(entry.companionId().toString())) {
+                continue;
+            }
             rows.add(row(world, entry, ownerAt));
         }
         return out;
