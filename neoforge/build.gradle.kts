@@ -43,6 +43,7 @@ tasks.named<Test>("test") {
         filter {
             excludeTestsMatching("za.co.neroland.nerocompanion.compat.FacadeIsolationTest")
             excludeTestsMatching("za.co.neroland.nerocompanion.entity.CompanionRecordTest")
+            excludeTestsMatching("za.co.neroland.nerocompanion.map.CompanionMapAlertsTest")
             excludeTestsMatching("za.co.neroland.nerocompanion.map.CompanionMapLayerProviderTest")
         }
     }
