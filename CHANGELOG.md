@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-05
+
 ### Added
 
 - Create compatibility (optional data, loaded only when Create is installed): the Companion Bay is tagged
@@ -16,9 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Dependencies: Neroland Core 1.26.4; the optional sibling APIs move to their latest releases (NeroColonies
-  0.11.0, NeroEconomy 0.9.2, NeroFactions 0.10.3, NeroLogistics 0.10.2, NeroSecurity 0.9.2, Nerospace 2.8.0); and
-  the newest NeoForge, Forge and Fabric API patch builds on each Minecraft line.
+- The companion strip keeps its place in Neroland Core's shared HUD notification stack: while it sits in the
+  top-left or top-right corner, other Nero mods' notifications stack below it instead of over it.
+- Requires Neroland Core 1.28.0.
+- Dependencies: the optional sibling APIs move to their latest releases (NeroColonies 1.0.0, NeroEconomy 0.10.0,
+  NeroFactions 0.10.3, NeroLogistics 0.11.0, NeroSecurity 0.11.0, Nerospace 2.11.0); build pins updated to the
+  newest NeoForge, Forge and Fabric API patch builds on each Minecraft line.
 
 ## [0.10.2] - 2026-12-03
 

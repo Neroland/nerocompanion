@@ -7,7 +7,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
+import za.co.neroland.nerocompanion.NeroCompanionCommon;
 import za.co.neroland.nerocompanion.client.ClientState;
 import za.co.neroland.nerocompanion.client.ClientText;
 import za.co.neroland.nerocompanion.client.CompanionColours;
@@ -15,12 +17,16 @@ import za.co.neroland.nerocompanion.client.gui.Sheet;
 import za.co.neroland.nerocompanion.client.gui.UiFormat;
 import za.co.neroland.nerocompanion.config.NeroCompanionConfig;
 import za.co.neroland.nerocompanion.network.payload.Payloads;
+import za.co.neroland.nerolandcore.client.notify.NeroNotifications;
 
 /**
  * The HUD companion strip: one entry per LIVE companion of yours (type glyph, charge bar, job glyph, bond heart,
  * name), from {@code HudSync}. Collapses to compact (no name) under 400x240 GUI px and to minimal (glyph + bar,
  * stacked sideways) under 320 wide. Hidden with F1, when empty, and by {@code hud.enabled = false} or the toggle
  * key. Nothing here is hoverable. Client only.
+ *
+ * <p>While the strip sits in a top corner it reserves its height in Neroland Core's shared notification stack
+ * ({@link #registerReservations()}), so other mods' cards start below it instead of over it.
  */
 public final class CompanionHud {
 
@@ -33,11 +39,32 @@ public final class CompanionHud {
     private static final int MINIMAL_H = 14;
     private static final int GAP = 2;
     private static final int MARGIN = 4;
+    /** A drawn edge older than this no longer reserves space (the HUD layer stopped being drawn). */
+    private static final long STALE_NANOS = 250_000_000L;
+
+    /** The strip's bottom edge in GUI px when last drawn in the top-left / top-right corner; 0 otherwise. */
+    private static volatile int leftBottom;
+    private static volatile int rightBottom;
+    private static volatile long drawnAt;
 
     private CompanionHud() {
     }
 
+    /** Reserves the strip's space in Core's notification stack. Called once from the client init. */
+    public static void registerReservations() {
+        NeroNotifications.reserve(Identifier.fromNamespaceAndPath(NeroCompanionCommon.MOD_ID, "companion_hud_left"),
+                NeroNotifications.Corner.TOP_LEFT, () -> reserved(leftBottom));
+        NeroNotifications.reserve(Identifier.fromNamespaceAndPath(NeroCompanionCommon.MOD_ID, "companion_hud_right"),
+                NeroNotifications.Corner.TOP_RIGHT, () -> reserved(rightBottom));
+    }
+
+    private static int reserved(int bottom) {
+        return bottom > 0 && System.nanoTime() - drawnAt <= STALE_NANOS ? bottom : 0;
+    }
+
     public static void render(GuiGraphicsExtractor g) {
+        leftBottom = 0;
+        rightBottom = 0;
         Minecraft mc = Minecraft.getInstance();
         NeroCompanionConfig.Hud config = NeroCompanionConfig.hud();
         List<Payloads.HudEntry> entries = ClientState.hud();
@@ -62,6 +89,12 @@ public final class CompanionHud {
                 : (gh - totalH) / 2;
         x = Math.max(0, Math.min(gw - totalW, x + config.offsetX()));
         y = Math.max(0, Math.min(gh - totalH, y + config.offsetY()));
+        if ("TOP_LEFT".equals(anchor)) {
+            leftBottom = y + totalH;
+        } else if ("TOP_RIGHT".equals(anchor)) {
+            rightBottom = y + totalH;
+        }
+        drawnAt = System.nanoTime();
         boolean upward = anchor.startsWith("BOTTOM");
         long time = mc.level == null ? 0L : mc.level.getGameTime();
         int highlighted = ClientState.highlightedIndex();
