@@ -27,6 +27,7 @@ public final class CompanionClient implements ClientBridge {
     public static void init() {
         ClientBridge.install(new CompanionClient());
         ClientCompanionContent.init();
+        za.co.neroland.nerocompanion.client.hud.CompanionHud.registerReservations();
     }
 
     /** End of every client tick. */

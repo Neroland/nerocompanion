@@ -23,7 +23,8 @@ battery. The empty Capsule stays in your hand: use it on the drone again to put 
 - Press **K** to open its **Companion screen**: name, job, energy, bond, chips and looks. Type a name and press
   Enter to rename it (24 characters at most).
 - After a few seconds near you it hops onto your **right shoulder**. Sneak to set it down.
-- The **HUD strip** in the top-left corner shows your companions' type, charge, job and name.
+- The **HUD strip** in the top-left corner shows your companions' type, charge, job and name. When it sits in a
+  top corner, notifications from other Nero mods stack below it instead of covering it.
 
 ## 5. Make a Remote
 
