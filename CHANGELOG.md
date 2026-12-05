@@ -5,10 +5,22 @@ All notable changes to **NeroCompanion** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-05
 
 ### Added
 
+- Battery range on the map (Neroland Core 1.27.0 map API): a map mod such as NeroMaps can draw how far your
+  active companion with the lowest charge in your dimension can still travel on its battery: charge left divided by
+  its drain for what it is doing now, times its travel speed (its own speed, capped at your walking pace, since a
+  following companion keeps beside you). The warning starts at the low-battery level; your own Bays and Charging
+  Pads (the ones your companions call home or are parked in) are the places to recharge, the four nearest listed.
+  The range is labelled with the companion's type, never its name.
+- Located alerts: when a companion is lost (destroyed, or unseen long enough to count as stranded) or runs low on
+  battery, its owner's map pins the spot, beside the existing app alert. The pin clears when the companion is found
+  or reclaimed, or once it is charged again (or recalled or parked). Only the owner gets it, and nothing is stored.
+- Marker cards: clicking one of your companions on the map shows its row of the link module's `roster` section
+  (type, charge, mode, bond level). The `roster` section takes an optional `companion` parameter for this (one of
+  your own companion ids; anyone else's gives an empty list). The schema version stays 1.
 - Create compatibility (optional data, loaded only when Create is installed): the Companion Bay is tagged
   `create:non_movable`. The recovery ledger records parked companions by their Bay's position, so a contraption
   may no longer carry a Bay and its parked companions away from that record. See the wiki page
@@ -16,9 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Dependencies: Neroland Core 1.26.4; the optional sibling APIs move to their latest releases (NeroColonies
-  0.11.0, NeroEconomy 0.9.2, NeroFactions 0.10.3, NeroLogistics 0.10.2, NeroSecurity 0.9.2, Nerospace 2.8.0); and
-  the newest NeoForge, Forge and Fabric API patch builds on each Minecraft line.
+- Dependencies: Neroland Core 1.27.0; the optional sibling APIs move to their latest releases (NeroColonies
+  1.0.0, NeroEconomy 0.10.0, NeroFactions 0.10.3, NeroLogistics 0.11.0, NeroSecurity 0.11.0, Nerospace 2.11.0);
+  and the newest NeoForge, Forge and Fabric API patch builds on each Minecraft line.
 
 ## [0.10.2] - 2026-12-03
 

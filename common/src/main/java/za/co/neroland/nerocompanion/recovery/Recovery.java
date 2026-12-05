@@ -27,6 +27,7 @@ import za.co.neroland.nerocompanion.entity.CompanionEntity;
 import za.co.neroland.nerocompanion.entity.CompanionRecord;
 import za.co.neroland.nerocompanion.entity.HomePos;
 import za.co.neroland.nerocompanion.item.CapsuleItem;
+import za.co.neroland.nerocompanion.map.CompanionMapAlerts;
 import za.co.neroland.nerocompanion.network.payload.Payloads;
 import za.co.neroland.nerocompanion.registry.ModItems;
 
@@ -131,17 +132,27 @@ public final class Recovery {
      * @return the new Capsule's ticket, or 0 when the ledger refuses (this entity is not the companion)
      */
     public static long recalled(MinecraftServer server, CompanionRecord record, UUID entityId) {
-        return book(server).recall(record, entityId, now(server), millis());
+        long ticket = book(server).recall(record, entityId, now(server), millis());
+        if (ticket != 0L) {
+            CompanionMapAlerts.charged(record.ownerId(), record.companionId());
+        }
+        return ticket;
     }
 
     /** Park: LIVE as {@code entityId} → PARKED at {@code bay}; false when the ledger refuses. */
     public static boolean parked(MinecraftServer server, CompanionRecord record, UUID entityId, HomePos bay) {
-        return book(server).park(record, entityId, bay, now(server), millis());
+        boolean ok = book(server).park(record, entityId, bay, now(server), millis());
+        if (ok) {
+            CompanionMapAlerts.charged(record.ownerId(), record.companionId());
+        }
+        return ok;
     }
 
     /** A Bay record the ledger did not know (reconcile): PARKED here. */
     public static void adoptParked(MinecraftServer server, CompanionRecord record, HomePos bay) {
         book(server).adoptParked(record, bay, now(server), millis());
+        // A lost companion reclaimed into its Bay over the link ends here (a no-op for any other record).
+        CompanionMapAlerts.found(record.ownerId(), record.companionId());
     }
 
     /** The Bay at {@code bay} is breaking: what this record becomes. */
@@ -180,9 +191,12 @@ public final class Recovery {
         }
         MinecraftServer server = level.getServer();
         CompanionRecord record = companion.toRecord();
-        if (book(server).died(record, companion.getUUID(), at(companion), now(server), millis())) {
+        HomePos where = at(companion);
+        if (book(server).died(record, companion.getUUID(), where, now(server), millis())) {
             CompanionAlerts.raise(server, record.ownerId(), AlertText.Kind.LOST, record.companionId(), record.type(),
                     record.name());
+            CompanionMapAlerts.charged(record.ownerId(), record.companionId());
+            CompanionMapAlerts.lost(record.ownerId(), record.companionId(), Optional.of(where));
         }
     }
 
@@ -221,6 +235,7 @@ public final class Recovery {
                 book.live(record, companion.getUUID(), at(companion), now, millis());
                 CompanionAlerts.raise(server, record.ownerId(), AlertText.Kind.RECOVERED, record.companionId(),
                         record.type(), record.name());
+                CompanionMapAlerts.found(record.ownerId(), record.companionId());
             }
             case STALE, ERASED -> {
             }
@@ -249,6 +264,7 @@ public final class Recovery {
                 CompanionRecord record = entry.snapshot();
                 CompanionAlerts.raise(server, entry.owner(), AlertText.Kind.LOST, entry.companionId(), record.type(),
                         record.name());
+                CompanionMapAlerts.lost(entry.owner(), entry.companionId(), entry.lastKnown());
             }
         }
         if (now % za.co.neroland.nerocompanion.privacy.CompanionPrivacy.CAPSULE_NAME_SWEEP_TICKS == 0L) {
@@ -336,6 +352,7 @@ public final class Recovery {
             return Payloads.Feedback.deny(reclaim.reason());
         }
         CompanionRecord record = reclaim.record();
+        CompanionMapAlerts.found(player.getUUID(), companionId);
         ItemStack capsule = new ItemStack(ModItems.CAPSULE.get());
         CapsuleItem.store(server, capsule, record, CompanionBayBlockEntity.percent(record.energyFe(),
                 CompanionBayBlockEntity.capacityOf(server, record)), reclaim.ticket());
@@ -380,7 +397,12 @@ public final class Recovery {
 
     /** Debug clear: the companion is gone on purpose and not reclaimable. */
     public static void forget(MinecraftServer server, UUID companionId) {
+        Optional<UUID> owner = book(server).get(companionId).map(LedgerEntry::owner);
         book(server).forget(companionId);
+        owner.ifPresent(o -> {
+            CompanionMapAlerts.found(o, companionId);
+            CompanionMapAlerts.charged(o, companionId);
+        });
     }
 
     /** The Bay at {@code bay} if its chunk is loaded on this server. */

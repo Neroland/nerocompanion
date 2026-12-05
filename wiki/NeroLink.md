@@ -14,6 +14,9 @@ Only **your own** companions, found by the owner stored on each companion. Nobod
 - **Bays** - the Companion Bays your companions call home, numbered 1, 2, 3 ... and what is parked in each. Never
   where they are.
 
+The roster can be narrowed to one of your companions by its id (the `companion` parameter); a map mod's companion
+card uses this (see [Map](Map.md)). Another player's id gives an empty list.
+
 ## What you can do from the app
 
 | Action | When it works |

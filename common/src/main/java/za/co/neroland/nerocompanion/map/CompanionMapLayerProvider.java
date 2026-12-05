@@ -15,14 +15,17 @@ import net.minecraft.world.level.Level;
 import za.co.neroland.nerocompanion.NeroCompanionCommon;
 import za.co.neroland.nerocompanion.entity.CompanionRecord;
 import za.co.neroland.nerocompanion.entity.HomePos;
+import za.co.neroland.nerocompanion.link.CompanionLinkModule;
 import za.co.neroland.nerocompanion.recovery.LedgerEntry;
 import za.co.neroland.nerocompanion.recovery.LedgerEntry.State;
 import za.co.neroland.nerolandcore.map.MapBounds;
+import za.co.neroland.nerolandcore.map.MapCard;
 import za.co.neroland.nerolandcore.map.MapLabel;
 import za.co.neroland.nerolandcore.map.MapLayerInfo;
 import za.co.neroland.nerolandcore.map.MapLayerProvider;
 import za.co.neroland.nerolandcore.map.MapLayerSink;
 import za.co.neroland.nerolandcore.map.MapMarker;
+import za.co.neroland.nerolandcore.map.MapRange;
 import za.co.neroland.nerolandcore.map.MapScope;
 import za.co.neroland.nerolandcore.map.MapViewer;
 
@@ -38,6 +41,14 @@ import za.co.neroland.nerolandcore.map.MapViewer;
  *   <li>{@code home_bays}: the same Bays the link's {@code bay} section lists (where the viewer's companions are
  *       parked, plus homes that are Bays), numbered the same way.</li>
  * </ul>
+ *
+ * <p><b>Core 1.27.0 answers (0.11.0).</b> Each companion marker carries a {@link MapCard} on the link module's
+ * {@code roster} section narrowed to that one companion by its {@code companion} parameter (the id the roster already
+ * gives its owner), with no actions: the module's only action, {@code companion}, takes an op and a companion id, so it
+ * is not a parameterless action a card may offer. {@link #ranges}: the battery range of the viewer's own active
+ * companion with the lowest charge in the viewer's dimension ({@link BatteryReach}), with the viewer's own chargers
+ * (the Bays and Charging Pads their companions call home or are parked in, from the Recovery Ledger) as safe points.
+ * Located alerts are raised by {@link CompanionMapAlerts}.
  *
  * <p>A companion's name is the owner's own text and appears only on the owner's own marker. Marker ids are the
  * companion id or the Bay's block position; neither names a player. Positions are read on each query, never kept.
@@ -116,7 +127,8 @@ public final class CompanionMapLayerProvider implements MapLayerProvider {
         if (!bounds.contains(pos.getX(), pos.getZ())) return null;
         CompanionRecord record = entry.snapshot();
         MapMarker.Builder marker = MapMarker.builder(companionId(entry), CompanionMapLayers.COMPANIONS, dimension, pos)
-                .label(name(record));
+                .label(name(record))
+                .card(companionCard(entry));
         if (lost) {
             marker.icon(CompanionMapLayers.ICON_LOST).detail(MapLabel.translatable("map.nerocompanion.companion.lost"));
         } else if (live.isEmpty()) {
@@ -167,6 +179,82 @@ public final class CompanionMapLayerProvider implements MapLayerProvider {
         if (name.isPresent()) return MapLabel.literal(name.get());
         Identifier type = record.type();
         return MapLabel.translatable("entity." + type.getNamespace() + "." + type.getPath().replace('/', '.'));
+    }
+
+    /**
+     * The card on one of the viewer's companion markers: the link module's {@code roster} section narrowed to this
+     * companion (type, charge, mode, bond level). The parameter is the companion id the roster already gives its
+     * owner; the roster answers only the requester's own companions, so another player's id shows an empty list.
+     */
+    public static MapCard companionCard(LedgerEntry entry) {
+        return MapCard.of(CompanionLinkModule.MODULE_ID, CompanionLinkModule.SECTION_ROSTER)
+                .withParam(CompanionLinkModule.PARAM_COMPANION, entry.companionId().toString());
+    }
+
+    // --- Core 1.27.0: the battery range (0.11.0) ------------------------------------------------
+
+    @Override
+    public List<MapRange> ranges(MapViewer viewer) {
+        if (viewer == null || !viewer.online()) return List.of();
+        ResourceKey<Level> here = viewer.dimension().orElse(null);
+        BlockPos at = viewer.position().orElse(null);
+        if (here == null || at == null) return List.of();
+        Identifier dim = here.identifier();
+        List<LedgerEntry> entries = own(source.entriesOf(viewer), viewer.id());
+        List<BatteryReach.Candidate> candidates = new ArrayList<>();
+        java.util.Map<String, CompanionMapSource.Battery> batteries = new java.util.HashMap<>();
+        for (LedgerEntry entry : entries) {
+            if (!entry.is(State.LIVE)) continue;
+            Optional<CompanionMapSource.Battery> battery = source.battery(viewer, entry);
+            if (battery.isEmpty() || !battery.get().at().dimension().equals(dim)) continue;
+            CompanionMapSource.Battery b = battery.get();
+            String key = entry.companionId().toString();
+            batteries.put(key, b);
+            candidates.add(new BatteryReach.Candidate(key, b.storedFe(), b.capacityFe(), b.drainPerSecond(),
+                    BatteryReach.travelSpeed(b.speedAttribute())));
+        }
+        Optional<BatteryReach.Candidate> lowest = BatteryReach.lowest(candidates);
+        if (lowest.isEmpty()) return List.of();
+        BatteryReach.Candidate c = lowest.get();
+        CompanionMapSource.Battery battery = batteries.get(c.key());
+        int reach = BatteryReach.reachBlocks(c.storedFe(), c.drainPerSecond(), c.blocksPerSecond());
+        int warn = BatteryReach.warnBlocks(c.capacityFe(), source.lowBatteryPercent(), c.drainPerSecond(),
+                c.blocksPerSecond());
+        List<MapRange.SafePoint> safe = BatteryReach.nearest(at.getX(), at.getZ(), chargers(viewer, entries, dim),
+                BatteryReach.MAX_SAFE_POINTS);
+        return List.of(new MapRange(CompanionMapLayers.BATTERY_RANGE, here, reach, warn,
+                CompanionMapLayers.ICON_BATTERY, rangeLabel(battery.type()), 0, safe));
+    }
+
+    /**
+     * The viewer's own chargers in {@code dim}: the Bays their companions are parked in and the Bays and Charging Pads
+     * their companions call home. Chargers record no owner; the Recovery Ledger's owner UUID is what makes them the
+     * viewer's.
+     */
+    List<MapRange.SafePoint> chargers(MapViewer viewer, List<LedgerEntry> entries, Identifier dim) {
+        Set<HomePos> found = new LinkedHashSet<>();
+        for (LedgerEntry entry : entries) {
+            if (entry.is(State.PARKED)) entry.bay().ifPresent(found::add);
+        }
+        for (LedgerEntry entry : entries) {
+            entry.snapshot().home().filter(h -> !found.contains(h) && source.isCharger(viewer, h)).ifPresent(found::add);
+        }
+        List<MapRange.SafePoint> out = new ArrayList<>();
+        for (HomePos charger : found) {
+            if (charger.dimension().equals(dim)) {
+                out.add(new MapRange.SafePoint(charger.pos().getX(), charger.pos().getZ()));
+            }
+        }
+        return out;
+    }
+
+    /** "Carry Bot battery": a lang key per shipped type, the generic one for any other. Never the companion's name. */
+    static MapLabel rangeLabel(Identifier type) {
+        if (type != null && NeroCompanionCommon.MOD_ID.equals(type.getNamespace())
+                && CompanionMapLayers.RANGE_TYPES.contains(type.getPath())) {
+            return MapLabel.translatable("map.range.nerocompanion.battery." + type.getPath());
+        }
+        return MapLabel.translatable("map.range.nerocompanion.battery");
     }
 
     static String companionId(LedgerEntry entry) {

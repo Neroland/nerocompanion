@@ -32,10 +32,12 @@ import za.co.neroland.nerocompanion.link.CompanionLinkView;
 import za.co.neroland.nerocompanion.recovery.LedgerEntry;
 import za.co.neroland.nerocompanion.recovery.RecoveryBook;
 import za.co.neroland.nerolandcore.map.MapBounds;
+import za.co.neroland.nerolandcore.map.MapCard;
 import za.co.neroland.nerolandcore.map.MapLayerConformance;
 import za.co.neroland.nerolandcore.map.MapLayerRegistry;
 import za.co.neroland.nerolandcore.map.MapMarker;
 import za.co.neroland.nerolandcore.map.MapQueryResult;
+import za.co.neroland.nerolandcore.map.MapRange;
 import za.co.neroland.nerolandcore.map.MapViewer;
 
 /**
@@ -70,6 +72,7 @@ class CompanionMapLayerProviderTest {
         final RecoveryBook book = new RecoveryBook(new AtomicLong(100L)::incrementAndGet);
         final Map<UUID, HomePos> loaded = new HashMap<>();
         final Map<HomePos, HomeKind> homes = new HashMap<>();
+        final Map<UUID, Battery> batteries = new HashMap<>();
 
         CompanionRecord deploy(CompanionRecord record, HomePos where, boolean isLoaded) {
             book.live(record, UUID.randomUUID(), where, 10L, 1L);
@@ -99,6 +102,17 @@ class CompanionMapLayerProviderTest {
         @Override
         public boolean isBay(MapViewer viewer, HomePos home) {
             return homeKind(home) == HomeKind.BAY;
+        }
+
+        @Override
+        public Optional<Battery> battery(MapViewer viewer, LedgerEntry entry) {
+            return entry.is(LedgerEntry.State.LIVE) ? Optional.ofNullable(batteries.get(entry.companionId()))
+                    : Optional.empty();
+        }
+
+        @Override
+        public boolean isCharger(MapViewer viewer, HomePos home) {
+            return homeKind(home) != HomeKind.NONE;
         }
 
         // --- link view
@@ -149,19 +163,32 @@ class CompanionMapLayerProviderTest {
     private static final HomePos BAY_B = at(OVERWORLD_ID, -60, 20);
     private static final HomePos PAD = at(OVERWORLD_ID, 70, 70);
 
+    private static final Identifier SCOUT = Identifier.fromNamespaceAndPath("nerocompanion", "scout_drone");
+    private static final Identifier REPAIR = Identifier.fromNamespaceAndPath("nerocompanion", "repair_bot");
+
     private static World seeded() {
         World w = new World();
-        w.deploy(record(ENTITLED, "scout_drone", "Pip", Optional.of(BAY_B)), at(OVERWORLD_ID, 10, 5), true);
+        CompanionRecord pip = w.deploy(record(ENTITLED, "scout_drone", "Pip", Optional.of(BAY_B)),
+                at(OVERWORLD_ID, 10, 5), true);
+        // 6 000 of 20 000 FE (30 %), idle drain 10 FE/s, flying speed 0.6 (capped at the owner's walk).
+        w.batteries.put(pip.companionId(), new CompanionMapSource.Battery(at(OVERWORLD_ID, 10, 5), SCOUT, 6_000L,
+                20_000L, 10L, 0.6D));
         w.deploy(record(ENTITLED, "carry_bot", null, Optional.empty()), at(OVERWORLD_ID, -20, 15), false);
         w.lose(record(ENTITLED, "mining_bot", "Digger", Optional.empty()), at(OVERWORLD_ID, 100, 100));
-        w.deploy(record(ENTITLED, "repair_bot", null, Optional.empty()), at(NETHER_ID, 5, 5), true);
+        CompanionRecord nether = w.deploy(record(ENTITLED, "repair_bot", null, Optional.empty()), at(NETHER_ID, 5, 5),
+                true);
+        // Lower charge, but in another dimension: never the Overworld range.
+        w.batteries.put(nether.companionId(), new CompanionMapSource.Battery(at(NETHER_ID, 5, 5), REPAIR, 100L,
+                36_000L, 8L, 0.25D));
         w.book.parked(record(ENTITLED, "combat_bot", null, Optional.of(BAY_A)), BAY_A, 10L, 1L);
         w.book.toCapsule(record(ENTITLED, "personal_drone", null, Optional.empty()), 10L, 1L);
         CompanionRecord padHome = record(ENTITLED, "scrapling", null, Optional.of(PAD));
         w.homes.put(PAD, CompanionLinkView.HomeKind.PAD);
         w.deploy(padHome, at(NETHER_ID, 9, 9), false);
-        w.deploy(record(THIRD, "scout_drone", "Trudy's drone", Optional.of(at(OVERWORLD_ID, 1, 1))),
-                at(OVERWORLD_ID, 3, 3), true);
+        CompanionRecord trudy = w.deploy(record(THIRD, "scout_drone", "Trudy's drone",
+                Optional.of(at(OVERWORLD_ID, 1, 1))), at(OVERWORLD_ID, 3, 3), true);
+        w.batteries.put(trudy.companionId(), new CompanionMapSource.Battery(at(OVERWORLD_ID, 3, 3), SCOUT, 10L,
+                20_000L, 10L, 0.6D));
         w.book.parked(record(THIRD, "carry_bot", null, Optional.empty()), at(OVERWORLD_ID, 2, 2), 10L, 1L);
         return w;
     }
@@ -275,5 +302,87 @@ class CompanionMapLayerProviderTest {
         assertEquals(linkBays(world, ENTITLED), mapBays(world, ENTITLED));
         assertTrue(mapCompanions(world, ENTITLED).isEmpty() && mapBays(world, ENTITLED).isEmpty(),
                 "an erased owner sees nothing on either surface");
+    }
+
+    // --- Core 1.27.0: battery range, cards (0.11.0) ----------------------------------------------
+
+    @Test
+    void batteryRangeIsTheViewersLowestActiveCompanionInTheirDimension() {
+        World world = seeded();
+        CompanionMapLayerProvider provider = new CompanionMapLayerProvider(world);
+        List<MapRange> ranges = provider.ranges(online(ENTITLED, 0, 0));
+        assertEquals(1, ranges.size());
+        MapRange range = ranges.get(0);
+        assertEquals(CompanionMapLayers.BATTERY_RANGE, range.id());
+        assertEquals(OVERWORLD, range.dimension());
+        // 6 000 FE / 10 FE/s = 600 s at 4.317 b/s; the nether bot (lower charge) and Trudy's drone are not counted.
+        assertEquals(BatteryReach.reachBlocks(6_000L, 10L, BatteryReach.OWNER_WALK_BLOCKS_PER_SECOND),
+                range.reachBlocks());
+        assertEquals(2590, range.reachBlocks());
+        assertEquals(BatteryReach.warnBlocks(20_000L, 10, 10L, BatteryReach.OWNER_WALK_BLOCKS_PER_SECOND),
+                range.warnBlocks());
+        assertEquals("map.range.nerocompanion.battery.scout_drone", range.label().text());
+        // Own chargers in the Overworld, nearest first: Bay A (parked), Bay B (Pip's home), the Scrapling's Charging
+        // Pad. Never Trudy's home or the Bay her carry bot is parked in.
+        assertEquals(List.of(new MapRange.SafePoint(40, -30), new MapRange.SafePoint(-60, 20),
+                new MapRange.SafePoint(70, 70)), range.safePoints());
+    }
+
+    @Test
+    void noBatteryRangeWithoutAnActiveCompanionHereOrOffline() {
+        CompanionMapLayerProvider provider = new CompanionMapLayerProvider(seeded());
+        assertTrue(provider.ranges(online(STRANGER, 0, 0)).isEmpty(), "a stranger has no companion");
+        assertTrue(provider.ranges(MapViewer.forTest(ENTITLED, null, null, null)).isEmpty(), "offline");
+        assertTrue(provider.ranges(MapViewer.forTest(ENTITLED, null, MOON, new BlockPos(0, 64, 0))).isEmpty(),
+                "no active companion on the moon");
+        World world = seeded();
+        world.batteries.clear();
+        assertTrue(new CompanionMapLayerProvider(world).ranges(online(ENTITLED, 0, 0)).isEmpty(),
+                "asleep or unloaded companions give no range");
+    }
+
+    @Test
+    void rangeSafePointsAreAtMostFourNearestOwnChargers() {
+        World world = seeded();
+        for (int i = 0; i < 6; i++) {
+            HomePos pad = at(OVERWORLD_ID, 200 + i * 10, 0);
+            world.homes.put(pad, CompanionLinkView.HomeKind.PAD);
+            world.book.toCapsule(record(ENTITLED, "scrapling", null, Optional.of(pad)), 10L, 1L);
+        }
+        HomePos none = at(OVERWORLD_ID, 1, 0);
+        world.homes.put(none, CompanionLinkView.HomeKind.NONE);
+        world.book.toCapsule(record(ENTITLED, "scrapling", null, Optional.of(none)), 10L, 1L);
+        List<MapRange.SafePoint> safe = new CompanionMapLayerProvider(world).ranges(online(ENTITLED, 0, 0)).get(0)
+                .safePoints();
+        assertEquals(BatteryReach.MAX_SAFE_POINTS, safe.size());
+        assertEquals(new MapRange.SafePoint(40, -30), safe.get(0));
+        assertEquals(new MapRange.SafePoint(200, 0), safe.get(3));
+        assertTrue(!safe.contains(new MapRange.SafePoint(1, 0)), "a home that is no charger is no safe point");
+    }
+
+    @Test
+    void companionMarkersCarryARosterCardForThatCompanionOnly() {
+        World world = seeded();
+        MapQueryResult result = query(world, online(ENTITLED, 0, 0), OVERWORLD, MapBounds.around(0, 0, 512));
+        for (MapMarker marker : layer(result, CompanionMapLayers.COMPANIONS)) {
+            MapCard card = marker.card();
+            assertEquals(CompanionLinkModule.MODULE_ID, card.moduleId());
+            assertEquals(CompanionLinkModule.SECTION_ROSTER, card.section());
+            assertTrue(card.actions().isEmpty(), "the companion action takes an op and an id: not offered");
+            String id = marker.id().substring("companion/".length());
+            assertEquals(Map.of(CompanionLinkModule.PARAM_COMPANION, id), card.params());
+            // As the owner, the card's snapshot is that one companion.
+            JsonObject mine = new CompanionLinkSnapshots(() -> world).snapshot(ENTITLED, card.section(),
+                    card.params());
+            assertEquals(1, mine.getAsJsonArray("companions").size());
+            assertEquals(id, mine.getAsJsonArray("companions").get(0).getAsJsonObject().get("id").getAsString());
+            // Anyone else asking with the same parameters gets nothing.
+            JsonObject theirs = new CompanionLinkSnapshots(() -> world).snapshot(STRANGER, card.section(),
+                    card.params());
+            assertEquals(0, theirs.getAsJsonArray("companions").size());
+        }
+        for (MapMarker marker : layer(result, CompanionMapLayers.HOME_BAYS)) {
+            assertEquals(null, marker.card(), "Bays carry no card");
+        }
     }
 }

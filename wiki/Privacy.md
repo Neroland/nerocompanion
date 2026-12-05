@@ -11,9 +11,9 @@ have it deleted. The full policy is in
 - Death salvage a companion holds for you, Scrap Eggs you are incubating, and your three privacy settings.
 - The names you give your companions. Bond, traits and chatter contain no player data.
 
-Nothing is written to logs about you, and notifications and alerts never contain a position.
+Nothing is written to logs about you, and app notifications and alerts never contain a position.
 
-With a Neroland map mod installed, your own companions (lost ones at their last-known spot) and home Bays appear on your own map; nobody else sees them, and nothing new is stored.
+With a Neroland map mod installed, your own companions (lost ones at their last-known spot) and home Bays appear on your own map; nobody else sees them, and nothing new is stored. The map can also show your battery range and pin where your companion was lost or ran low on battery: only on your own in-game map, never stored (see [Map](Map.md)).
 
 ## Your controls
 
