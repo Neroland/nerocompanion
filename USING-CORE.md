@@ -1,6 +1,6 @@
 # Using Neroland Core
 
-NeroCompanion hard-depends on **Neroland Core 1.17.4** or later (below 2.0). The floor is the Core version the mod
+NeroCompanion hard-depends on **Neroland Core 1.29.0** or later (below 2.0). The floor is the Core version the mod
 is compiled against: `nerolandcore_version` in `gradle.properties` feeds the NeoForge and Forge version range
 (`[1.17.4,2.0)`) and the Fabric `depends` entry (`>=1.17.4 <2.0.0`), so a server with an older Core refuses to
 load the mod instead of crashing later. 1.17.4 is needed for the erasure report, the retention purge and the
