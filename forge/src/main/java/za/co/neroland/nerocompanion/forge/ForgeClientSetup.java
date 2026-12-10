@@ -9,7 +9,9 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 //?}
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+//? if <26.4 {
 import net.minecraftforge.client.event.EntityRenderersEvent;
+//?}
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -43,21 +45,43 @@ public final class ForgeClientSetup {
     }
 
     private static void screens() {
+        //? if >=26.4 {
+        /*ForgeClientRegistries.screen(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
+        ForgeClientRegistries.screen(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
+        // 26.4: no RegisterRenderers or particle-provider event; both go into the client registries here.
+        ClientEntityRenderers.registerAll(new ClientEntityRenderers.Sink() {
+            @Override
+            public <E extends Entity> void register(EntityType<? extends E> type,
+                    EntityRendererProvider<E> provider) {
+                ForgeClientRegistries.entityRenderer(type, provider);
+            }
+        });
+        ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.CHARGING_PAD.get(), ctx -> new ChargingPadRenderer());
+        ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.COMPANION_BAY.get(),
+                ctx -> new CompanionBayRenderer());
+        za.co.neroland.nerocompanion.client.particle.CompanionParticles.registerAll(
+                ForgeClientRegistries::spriteParticle);
+        *///?} else {
         MenuScreens.register(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
         MenuScreens.register(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
+        //?}
     }
 
     //? if >=1.21.9 {
     public static void init(net.minecraftforge.eventbus.api.bus.BusGroup modBus) {
         CompanionClient.init();
+        //? if <26.4 {
         EntityRenderersEvent.RegisterRenderers.BUS.addListener(ForgeClientSetup::onRegisterRenderers);
+        //?}
         FMLClientSetupEvent.getBus(modBus).addListener(event -> event.enqueueWork(ForgeClientSetup::screens));
         AddGuiOverlayLayersEvent.BUS.addListener(event ->
                 event.getLayeredDraw().add(HUD, (g, delta) -> CompanionHud.render(g)));
         RegisterKeyMappingsEvent.BUS.addListener(event -> ClientKeys.all().forEach(event::register));
         TickEvent.ClientTickEvent.Post.BUS.addListener(event -> CompanionClient.tick());
         ClientPlayerNetworkEvent.LoggingOut.BUS.addListener(event -> ClientState.clear());
+        //? if <26.4 {
         net.minecraftforge.client.event.RegisterParticleProvidersEvent.BUS.addListener(ForgeClientSetup::particles);
+        //?}
         net.minecraftforge.client.event.RegisterClientCommandsEvent.BUS.addListener(event ->
                 za.co.neroland.nerocompanion.client.GalleryCaptureHarness.registerClientCommands(event.getDispatcher()));
     }
@@ -114,6 +138,7 @@ public final class ForgeClientSetup {
     }
     *///?}
 
+    //? if <26.4 {
     private static void particles(net.minecraftforge.client.event.RegisterParticleProvidersEvent event) {
         za.co.neroland.nerocompanion.client.particle.CompanionParticles.registerAll((type, factory) ->
                 event.registerSpriteSet(type, factory::apply));
@@ -130,4 +155,5 @@ public final class ForgeClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.CHARGING_PAD.get(), ctx -> new ChargingPadRenderer());
         event.registerBlockEntityRenderer(ModBlockEntities.COMPANION_BAY.get(), ctx -> new CompanionBayRenderer());
     }
+    //?}
 }

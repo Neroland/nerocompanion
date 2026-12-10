@@ -15,8 +15,8 @@
 - Mod id: **`nerocompanion`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocompanion`. Author: **Neroland**.
 - Version: **0.12.0** (untagged). Pushing `gradle.properties` to `main` publishes a release.
-- Targets **MC 1.20 through 26.4** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5 and
-  26.4, which Forge has not released), and Fabric** → **56 cells**. **Java 17** for 1.20-1.20.4, **Java 21** for
+- Targets **MC 1.20 through 26.4** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5, which
+  Forge has not released), and Fabric** → **57 cells**. **Java 17** for 1.20-1.20.4, **Java 21** for
   1.20.5-1.21.x, **Java 25** for 26.x.
   Mappings = official Mojang names (26.x ships de-obfuscated; 1.21.x Fabric is remapped). Source is written
   for 26.x; older lines use `//?` blocks and the `legacyRenames` list in `stonecutter.gradle.kts`.
