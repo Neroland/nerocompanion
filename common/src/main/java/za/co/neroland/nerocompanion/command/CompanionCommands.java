@@ -109,11 +109,11 @@ public final class CompanionCommands {
                                                 IntegerArgumentType.getInteger(context, "count"), "personal_drone"))
                                         .then(RequiredArgumentBuilder.<CommandSourceStack, String>argument("type",
                                                         CommandArguments.word())
-                                                .suggests((context, builder) -> {
+                                                .suggests(CommandArguments.suggest((context, builder) -> {
                                                     builder.suggest(MIXED);
                                                     ModEntities.COMPANION_TYPES.forEach(t -> builder.suggest(t.getPath()));
                                                     return builder.buildFuture();
-                                                })
+                                                }))
                                                 .executes(context -> debugSpawn(context.getSource(),
                                                         IntegerArgumentType.getInteger(context, "count"),
                                                         StringArgumentType.getString(context, "type"))))))
