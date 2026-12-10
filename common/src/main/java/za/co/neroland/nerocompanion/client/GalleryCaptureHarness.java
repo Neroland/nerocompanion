@@ -31,6 +31,7 @@ import za.co.neroland.nerocompanion.command.GalleryCommands;
 import za.co.neroland.nerocompanion.command.GalleryLayout;
 import za.co.neroland.nerocompanion.look.LookKind;
 import za.co.neroland.nerocompanion.registry.ModEntities;
+import za.co.neroland.nerolandcore.command.CommandArguments;
 
 /**
  * CLIENT, creative-debug: an automated, reproducible screenshot pass over the {@code /nerocompanion gallery} stage (ported
@@ -140,11 +141,11 @@ public final class GalleryCaptureHarness {
                                 .executes(ctx -> startCapture("noon"))
                                 .then(LiteralArgumentBuilder.<S>literal("shot")
                                         .then(RequiredArgumentBuilder.<S, String>argument("name",
-                                                        StringArgumentType.word())
+                                                        CommandArguments.word())
                                                 .executes(ctx -> shotHere(
                                                         StringArgumentType.getString(ctx, "name")))))
                                 .then(RequiredArgumentBuilder.<S, String>argument("time",
-                                                StringArgumentType.word())
+                                                CommandArguments.word())
                                         .executes(ctx -> startCapture(
                                                 StringArgumentType.getString(ctx, "time"))))));
     }

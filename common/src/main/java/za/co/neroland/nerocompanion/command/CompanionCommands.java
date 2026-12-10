@@ -41,6 +41,7 @@ import za.co.neroland.nerocompanion.recovery.LedgerEntry;
 import za.co.neroland.nerocompanion.recovery.RecoverMatch;
 import za.co.neroland.nerocompanion.recovery.Recovery;
 import za.co.neroland.nerocompanion.registry.ModEntities;
+import za.co.neroland.nerolandcore.command.CommandArguments;
 
 /**
  * The {@code /nscomp} command root. Subcommands are added by the stages that need them:
@@ -80,16 +81,16 @@ public final class CompanionCommands {
                 .then(LiteralArgumentBuilder.<CommandSourceStack>literal("recover")
                         .executes(context -> recover(context.getSource(), ""))
                         .then(RequiredArgumentBuilder.<CommandSourceStack, String>argument("name",
-                                        StringArgumentType.greedyString())
+                                        CommandArguments.greedyString())
                                 .executes(context -> recover(context.getSource(),
                                         StringArgumentType.getString(context, "name")))))
                 .then(LiteralArgumentBuilder.<CommandSourceStack>literal("admin")
                         .requires(operator())
                         .then(LiteralArgumentBuilder.<CommandSourceStack>literal("release")
                                 .then(RequiredArgumentBuilder.<CommandSourceStack, String>argument("player",
-                                                StringArgumentType.word())
+                                                CommandArguments.word())
                                         .then(RequiredArgumentBuilder.<CommandSourceStack, String>argument("companion",
-                                                        StringArgumentType.greedyString())
+                                                        CommandArguments.greedyString())
                                                 .executes(context -> adminRelease(context.getSource(),
                                                         StringArgumentType.getString(context, "player"),
                                                         StringArgumentType.getString(context, "companion")))))))
@@ -103,11 +104,11 @@ public final class CompanionCommands {
                         .requires(operator())
                         .then(LiteralArgumentBuilder.<CommandSourceStack>literal("spawn")
                                 .then(RequiredArgumentBuilder.<CommandSourceStack, Integer>argument("count",
-                                                IntegerArgumentType.integer(1, 256))
+                                                CommandArguments.integer(1, 256))
                                         .executes(context -> debugSpawn(context.getSource(),
                                                 IntegerArgumentType.getInteger(context, "count"), "personal_drone"))
                                         .then(RequiredArgumentBuilder.<CommandSourceStack, String>argument("type",
-                                                        StringArgumentType.word())
+                                                        CommandArguments.word())
                                                 .suggests((context, builder) -> {
                                                     builder.suggest(MIXED);
                                                     ModEntities.COMPANION_TYPES.forEach(t -> builder.suggest(t.getPath()));
