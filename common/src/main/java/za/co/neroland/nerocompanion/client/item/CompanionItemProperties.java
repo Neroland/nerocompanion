@@ -46,7 +46,18 @@ public final class CompanionItemProperties {
     }
 
     public static void register() {
-        //? if >=1.21.4 {
+        //? if >=26.4 {
+        /*// 26.4 made the property types a client registry. Fabric leaves it open during client init; NeoForge freezes
+        // it, so there the loader registers them through registerTypes from its RegisterEvent instead.
+        try {
+            registerTypes((id, type) -> net.minecraft.core.Registry.register(
+                    net.minecraft.client.core.registries.BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, id,
+                    type));
+        } catch (RuntimeException e) {
+            NeroCompanionCommon.LOGGER.debug("[NeroCompanion] item model properties wait for the loader ({})",
+                    e.getClass().getSimpleName());
+        }
+        *///?} else if >=1.21.4 {
         put(CAPSULE_TYPE, CapsuleType.TYPE);
         put(EGG_STAGE, EggStage.TYPE);
         //?} else {
@@ -60,7 +71,14 @@ public final class CompanionItemProperties {
         *///?}
     }
 
-    //? if >=1.21.4 {
+    //? if >=26.4 {
+    /*// Hands both select property types to a registry sink (the 26.4 client registry).
+    public static void registerTypes(java.util.function.BiConsumer<Identifier,
+            net.minecraft.client.renderer.item.properties.select.SelectItemModelProperty.Type<?, ?>> sink) {
+        sink.accept(CAPSULE_TYPE, CapsuleType.TYPE);
+        sink.accept(EGG_STAGE, EggStage.TYPE);
+    }
+    *///?} else if >=1.21.4 {
     /**
      * Adds a select property type to vanilla's id mapper. The mapper is private outside Fabric's access widener and
      * Forge has no registration event, so it is found by type (not name) on every loader; failing that the Capsule and

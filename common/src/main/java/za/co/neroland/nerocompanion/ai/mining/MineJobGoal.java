@@ -284,7 +284,11 @@ public class MineJobGoal extends Goal {
         ItemStack tool = Drill.toolFor(state);
         List<ItemStack> drops = Block.getDrops(state, level, pos, null, this.companion, tool);
         level.destroyBlock(pos, false, this.companion);
+        //? if >=26.4 {
+        /*state.spawnAfterBreak(level, pos, tool, true, this.companion);
+        *///?} else {
         state.spawnAfterBreak(level, pos, tool, true);
+        //?}
         Map<DropRouter.Stage, DropRouter.Sink<ItemStack>> sinks = this.sinks(level);
         for (ItemStack drop : drops) {
             ItemStack left = DropRouter.route(drop.copy(), sinks, ItemStack::isEmpty);
