@@ -226,6 +226,37 @@ public class SkinStudioScreen extends CompanionScreenBase<CompanionMenu> {
         return null;
     }
 
+    //? if >=26.4 {
+    /*// 26.4 dropped the inventory figure's explicit look point; this is the same figure facing the given point.
+    private static void drawTurntable(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, float scale,
+            float yOffset, float lookX, float lookY, net.minecraft.world.entity.LivingEntity entity) {
+        net.minecraft.client.renderer.entity.state.EntityRenderState state = net.minecraft.client.Minecraft
+                .getInstance().getEntityRenderDispatcher().getRenderer(entity).createRenderState(entity, 1.0F);
+        state.shadowPieces.clear();
+        state.outlineColor = 0;
+        if (state instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState living) {
+            living.boundingBoxWidth /= living.scale;
+            living.boundingBoxHeight /= living.scale;
+            living.eyeHeight /= living.scale;
+            living.scale = 1.0F;
+        }
+        float height = state.boundingBoxHeight / 2.0F + yOffset;
+        float centreX = (x0 + x1) / 2.0F;
+        float eyeY = (y0 + y1) / 2.0F + (height - state.eyeHeight) * scale;
+        float turn = (float) Math.atan((centreX - lookX) / 40.0F);
+        float tilt = (float) Math.atan((eyeY - lookY) / 40.0F);
+        org.joml.Quaternionf pose = new org.joml.Quaternionf().rotateZ((float) Math.PI);
+        org.joml.Quaternionf camera = new org.joml.Quaternionf().rotateX(tilt * 20.0F * ((float) Math.PI / 180.0F));
+        pose.mul(camera);
+        if (state instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState living) {
+            living.bodyRot = 180.0F + turn * 20.0F;
+            living.yRot = turn * 20.0F;
+            living.xRot = living.pose != net.minecraft.world.entity.Pose.FALL_FLYING ? -tilt * 20.0F : 0.0F;
+        }
+        g.entity(state, scale, new org.joml.Vector3f(0.0F, height, 0.0F), pose, camera, x0, y0, x1, y1);
+    }
+    *///?}
+
     /** Draws the companion in the stage wearing the selected card's look; false when it cannot be drawn. */
     private boolean drawPreview(GuiGraphicsExtractor g, Payloads.CompanionSnapshot s, Card selected, int x0, int y0,
             int w, int h) {
@@ -245,7 +276,9 @@ public class SkinStudioScreen extends CompanionScreenBase<CompanionMenu> {
         float mouseX = cx - (float) Math.sin(Math.toRadians(this.yaw)) * 60.0F;
         za.co.neroland.nerocompanion.client.LookPreview.begin(entity.getId(), skin, hat);
         try {
-            //? if >=26.1 {
+            //? if >=26.4 {
+            /*drawTurntable(g, x0, y0, x0 + w, y0 + h, scale, 0.0625F, mouseX, cy, entity);
+            *///?} else if >=26.1 {
             net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(g, x0, y0,
                     x0 + w, y0 + h, scale, 0.0625F, mouseX, cy, entity);
             //?} else if >=1.20.2 {
