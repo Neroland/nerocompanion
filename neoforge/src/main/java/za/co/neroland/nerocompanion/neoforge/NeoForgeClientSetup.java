@@ -12,7 +12,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 //? if <26.4 {
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 //?}
-//? if >=1.20.5 {
+//? if >=1.20.5 <26.4 {
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 //?}
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -64,7 +64,7 @@ public final class NeoForgeClientSetup {
         }));
         *///?}
         //? if >=26.4 {
-        /*modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
+        /*modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterHudLayersEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroCompanionCommon.MOD_ID, "companion_hud"),
                 g -> CompanionHud.render(g)));
         *///?} else if >=1.20.5 {
