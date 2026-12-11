@@ -13,7 +13,7 @@ says how to unlock each locked look. Unlocks are per companion.
 | Graphite | Helper Drone | bond 2 |
 | Snowdrift | Helper Drone | while the server's season is winter |
 | Nightwatch | Scout Drone | bond 3 |
-| Hazard | Mining Bot | use a Hazard Decal (Blank Chip + yellow dye + black dye) |
+| Hazard | Mining Bot | use a Hazard Decal (Blank Companion Chip + yellow dye + black dye) |
 | Courier | Carry Bot | buy in the Skin Studio (needs NeroEconomy) |
 | Workshop | Repair Bot | bond 2 |
 | Sentinel | Combat Bot | bond 4 |

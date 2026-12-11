@@ -1,6 +1,6 @@
 # Chips
 
-Chips upgrade a companion. Every chip starts from a **Blank Chip** (copper ingot + redstone + iron nugget, makes 2).
+Chips upgrade a companion. Every chip starts from a **Blank Companion Chip** (copper ingot + redstone + iron nugget, makes 2).
 
 ## Fitting and removing
 
@@ -13,7 +13,7 @@ Chips upgrade a companion. Every chip starts from a **Blank Chip** (copper ingot
 
 ## Stat chips (tiers I, II, III)
 
-Tier I is a Blank Chip plus the reagent; tier II is tier I + the reagent + a gold ingot; tier III is tier II + the
+Tier I is a Blank Companion Chip plus the reagent; tier II is tier I + the reagent + a gold ingot; tier III is tier II + the
 reagent + a diamond.
 
 | Chip | Reagent | I / II / III |
@@ -29,7 +29,7 @@ Speed, Efficiency, Range and Capacity chips also count as Neroland Core upgrade 
 
 ## Capability chips
 
-Blank Chip plus the reagent.
+Blank Companion Chip plus the reagent.
 
 | Chip | Reagent | Effect |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Mining Bot
 
-A walking bot that digs out an area you mark. Crafted from glass, a Blank Chip, 2 iron ingots, redstone and an iron
+A walking bot that digs out an area you mark. Crafted from glass, a Blank Companion Chip, 2 iron ingots, redstone and an iron
 pickaxe.
 
 - **Battery** 48 000 FE. **Health** 20. **Chip slots** 3. **Cargo** 9 slots.

@@ -7,7 +7,7 @@ A little pet built from scrap. It never fights and never works; it keeps you com
 
 ## Hatching
 
-1. Craft a **Scrap Egg**: iron nugget, copper ingot, iron nugget; copper ingot, Blank Chip, copper ingot; iron
+1. Craft a **Scrap Egg**: iron nugget, copper ingot, iron nugget; copper ingot, Blank Companion Chip, copper ingot; iron
    nugget, copper ingot, iron nugget.
 2. Sneak-use it on a **Charging Pad** or a **Companion Bay**. It incubates for 5 minutes (the egg cracks as it
    goes; its tooltip shows the progress). Each player can have up to 4 eggs incubating.

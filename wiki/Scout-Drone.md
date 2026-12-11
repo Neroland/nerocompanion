@@ -1,6 +1,6 @@
 # Scout Drone
 
-A faster flying drone that looks ahead for you. Crafted from glass, a Blank Chip, an iron ingot, redstone, a
+A faster flying drone that looks ahead for you. Crafted from glass, a Blank Companion Chip, an iron ingot, redstone, a
 feather and a spyglass.
 
 - **Battery** 20 000 FE. **Health** 8. **Chip slots** 2 (any category).

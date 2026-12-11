@@ -2,14 +2,14 @@
 
 Everything here is plain survival crafting with vanilla materials. No power mod is needed.
 
-## 1. Make a Blank Chip (2 minutes)
+## 1. Make a Blank Companion Chip (2 minutes)
 
-Shapeless: **copper ingot + redstone + iron nugget** gives two Blank Chips. Every companion and every chip starts
+Shapeless: **copper ingot + redstone + iron nugget** gives two Blank Companion Chips. Every companion and every chip starts
 from one.
 
 ## 2. Craft a Helper Drone Capsule
 
-Shapeless: **glass + Blank Chip + 2 iron ingots + redstone + feather**. The result is a Companion Capsule with a
+Shapeless: **glass + Blank Companion Chip + 2 iron ingots + redstone + feather**. The result is a Companion Capsule with a
 Helper Drone inside; its tooltip says "New Helper Drone. Use on a block to activate it."
 
 ## 3. Deploy it
@@ -28,7 +28,7 @@ battery. The empty Capsule stays in your hand: use it on the drone again to put 
 
 ## 5. Make a Remote
 
-Shaped: redstone torch on top; iron ingot, glass pane, iron ingot in the middle; iron ingot, Blank Chip, iron
+Shaped: redstone torch on top; iron ingot, glass pane, iron ingot in the middle; iron ingot, Blank Companion Chip, iron
 ingot at the bottom. With the **Companion Remote**:
 
 - **tap** a companion to open its screen,
@@ -46,7 +46,7 @@ power at all: stand the drone on it and right-click to crank 60 FE per turn. Wit
 
 ## 7. Give it a chip
 
-Craft a **Speed Chip I** (Blank Chip + sugar), hold it and click an empty slot on the Companion screen, or simply
+Craft a **Speed Chip I** (Blank Companion Chip + sugar), hold it and click an empty slot on the Companion screen, or simply
 right-click the drone with it. See [Chips](Chips.md).
 
 ## Where next

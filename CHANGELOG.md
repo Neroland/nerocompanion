@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.4] - 2026-12-11
+
+### Changed
+
+- The Blank Chip is now called the **Blank Companion Chip**, so its name no longer clashes with NeroArcade's own
+  Blank Chip. Only the English name changed: the item id, its recipe and every recipe that uses it are the same,
+  so existing items and worlds are unaffected. The wiki uses the new name.
+- Dependencies: Neroland Core 1.32.1, NeroColonies 1.3.4, NeroFactions 0.12.2, NeroSecurity 0.13.2, NeroSpace 2.15.2.
+
 ## [0.12.3] - 2026-12-11
 
 ### Fixed
