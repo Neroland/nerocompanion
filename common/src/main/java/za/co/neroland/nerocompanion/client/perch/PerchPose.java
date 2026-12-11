@@ -60,10 +60,10 @@ public final class PerchPose {
 
     private static void correct(ClientLevel level, CompanionEntity companion, float ageInTicks, PoseStack poseStack) {
         //? if >=26.4 {
-        /*float partial = Math.clamp(ageInTicks - companion.tickCount, 0.0F, 1.0F);
-        *///?} else {
-        float partial = Mth.clamp(ageInTicks - companion.tickCount, 0.0F, 1.0F);
-        //?}
+        float partial = Math.clamp(ageInTicks - companion.tickCount, 0.0F, 1.0F);
+        //?} else {
+        /*float partial = Mth.clamp(ageInTicks - companion.tickCount, 0.0F, 1.0F);
+        *///?}
         Player owner = findOwner(level, companion);
         if (owner == null) {
             return;

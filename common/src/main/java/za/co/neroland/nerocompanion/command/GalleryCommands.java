@@ -255,12 +255,12 @@ public final class GalleryCommands {
         if (level.getBlockEntity(pos) instanceof SignBlockEntity sign) {
             Component label = Component.translatable("gallery.nerocompanion.wall." + group);
             //? if >=26.3 {
-            /*List<Component> lines = List.of(Component.empty(), label, Component.empty(), Component.empty());
+            List<Component> lines = List.of(Component.empty(), label, Component.empty(), Component.empty());
             sign.setText(new SignText(lines, lines, net.minecraft.world.item.DyeColor.BLACK, false),
                     net.minecraft.world.level.block.entity.SignTextSlot.FRONT);
-            *///?} else {
-            sign.setText(new SignText().setMessage(1, label), true);
-            //?}
+            //?} else {
+            /*sign.setText(new SignText().setMessage(1, label), true);
+            *///?}
             sign.setWaxed(true);
         }
     }

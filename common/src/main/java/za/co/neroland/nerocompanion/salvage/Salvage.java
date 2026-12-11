@@ -243,10 +243,10 @@ public final class Salvage {
         }
         for (ItemStack stack : items) {
             //? if >=26.3 {
-            /*owner.getInventory().placeItemBackInInventory(stack.copy(), net.minecraft.util.Prediction.SERVER_ONLY);
-            *///?} else {
-            owner.getInventory().placeItemBackInInventory(stack.copy());
-            //?}
+            owner.getInventory().placeItemBackInInventory(stack.copy(), net.minecraft.util.Prediction.SERVER_ONLY);
+            //?} else {
+            /*owner.getInventory().placeItemBackInInventory(stack.copy());
+            *///?}
         }
         level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), za.co.neroland.nerocompanion.registry.ModSounds.SALVAGE_RETURN.get(),
                 net.minecraft.sounds.SoundSource.NEUTRAL, 0.8F, 1.0F);

@@ -10,15 +10,15 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 //?}
 //? if <26.4 {
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-//?}
+/*import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+*///?}
 //? if >=1.20.5 <26.4 {
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-//?}
+/*import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+*///?}
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 //? if >=1.20.4 <26.4 {
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-//?}
+/*import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+*///?}
 import net.neoforged.neoforge.common.NeoForge;
 
 import za.co.neroland.nerocompanion.NeroCompanionCommon;
@@ -46,17 +46,17 @@ public final class NeoForgeClientSetup {
     public static void init(IEventBus modEventBus) {
         CompanionClient.init();
         //? if >=26.4 {
-        /*modEventBus.addListener(NeoForgeClientSetup::onRegisterClient);
-        *///?} else {
-        modEventBus.addListener(NeoForgeClientSetup::onRegisterEntityRenderers);
-        //?}
+        modEventBus.addListener(NeoForgeClientSetup::onRegisterClient);
+        //?} else {
+        /*modEventBus.addListener(NeoForgeClientSetup::onRegisterEntityRenderers);
+        *///?}
         //? if >=26.4 {
         //?} else if >=1.20.4 {
-        modEventBus.addListener((RegisterMenuScreensEvent event) -> {
+        /*modEventBus.addListener((RegisterMenuScreensEvent event) -> {
             event.register(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
             event.register(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
         });
-        //?} else {
+        *///?} else {
         /*// NeoForge 20.2 / 20.3 have no RegisterMenuScreensEvent: screens go through vanilla MenuScreens in client setup.
         modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() -> {
             net.minecraft.client.gui.screens.MenuScreens.register(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
@@ -64,14 +64,14 @@ public final class NeoForgeClientSetup {
         }));
         *///?}
         //? if >=26.4 {
-        /*modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterHudLayersEvent event) -> event.registerAboveAll(
+        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterHudLayersEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroCompanionCommon.MOD_ID, "companion_hud"),
                 g -> CompanionHud.render(g)));
-        *///?} else if >=1.20.5 {
-        modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
+        //?} else if >=1.20.5 {
+        /*modEventBus.addListener((RegisterGuiLayersEvent event) -> event.registerAboveAll(
                 Identifier.fromNamespaceAndPath(NeroCompanionCommon.MOD_ID, "companion_hud"),
                 (g, delta) -> CompanionHud.render(g)));
-        //?} else {
+        *///?} else {
         /*modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterGuiOverlaysEvent event) ->
                 event.registerAboveAll(Identifier.fromNamespaceAndPath(NeroCompanionCommon.MOD_ID, "companion_hud"),
                         (gui, graphics, tick, width, height) -> CompanionHud.render(graphics)));
@@ -87,10 +87,10 @@ public final class NeoForgeClientSetup {
         });
         *///?}
         //? if <26.4 {
-        modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) ->
+        /*modEventBus.addListener((net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent event) ->
                 za.co.neroland.nerocompanion.client.particle.CompanionParticles.registerAll((type, factory) ->
                         event.registerSpriteSet(type, factory::apply)));
-        //?}
+        *///?}
         // Client-side /nerocompanion_capture tree (its own root: sharing "nerocompanion" would shadow the server gallery).
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RegisterClientCommandsEvent event) ->
                 za.co.neroland.nerocompanion.client.GalleryCaptureHarness.registerClientCommands(
@@ -99,7 +99,7 @@ public final class NeoForgeClientSetup {
     }
 
     //? if >=26.4 {
-    /*// 26.4 keeps renderers, menu screens and particle providers in client registries.
+    // 26.4 keeps renderers, menu screens and particle providers in client registries.
     private static void onRegisterClient(net.neoforged.neoforge.registries.RegisterEvent event) {
         event.register(net.minecraft.client.core.registries.ClientRegistries.ENTITY_RENDERER, helper ->
                 ClientEntityRenderers.registerAll(new ClientEntityRenderers.Sink() {
@@ -150,8 +150,8 @@ public final class NeoForgeClientSetup {
                     net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<M, U> constructor) {
         helper.register(net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type), constructor);
     }
-    *///?} else {
-    private static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+    //?} else {
+    /*private static void onRegisterEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         ClientEntityRenderers.registerAll(new ClientEntityRenderers.Sink() {
             @Override
             public <E extends Entity> void register(EntityType<? extends E> type,
@@ -162,5 +162,5 @@ public final class NeoForgeClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.CHARGING_PAD.get(), ctx -> new ChargingPadRenderer());
         event.registerBlockEntityRenderer(ModBlockEntities.COMPANION_BAY.get(), ctx -> new CompanionBayRenderer());
     }
-    //?}
+    *///?}
 }

@@ -268,10 +268,10 @@ public final class Incubators {
             TOLD.remove(at);
             ItemStack stack = ScrapEggItem.withTicks(ScrapEggItem.newStack(), egg.elapsedTicks());
             //? if >=26.3 {
-            /*player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
-            *///?} else {
-            player.getInventory().placeItemBackInInventory(stack);
-            //?}
+            player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
+            //?} else {
+            /*player.getInventory().placeItemBackInInventory(stack);
+            *///?}
             player.sendSystemMessage(Component.translatable("message.nerocompanion.scrap_egg.taken"), true);
             return true;
         }

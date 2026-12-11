@@ -199,10 +199,10 @@ public final class ServerActions {
             if (!player.getInventory().add(stack)) {
                 // Full inventory: placeItemBackInInventory drops what does not fit at the player's feet.
                 //? if >=26.3 {
-                /*player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
-                *///?} else {
-                player.getInventory().placeItemBackInInventory(stack);
-                //?}
+                player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
+                //?} else {
+                /*player.getInventory().placeItemBackInInventory(stack);
+                *///?}
                 dropped = true;
             }
         }

@@ -478,10 +478,10 @@ public abstract class CompanionEntity extends PathfinderMob {
         if (emptyCapsule == null) {
             // Into the inventory, or dropped at the player's feet when it is full.
             //? if >=26.3 {
-            /*player.getInventory().placeItemBackInInventory(capsule, net.minecraft.util.Prediction.SERVER_ONLY);
-            *///?} else {
-            player.getInventory().placeItemBackInInventory(capsule);
-            //?}
+            player.getInventory().placeItemBackInInventory(capsule, net.minecraft.util.Prediction.SERVER_ONLY);
+            //?} else {
+            /*player.getInventory().placeItemBackInInventory(capsule);
+            *///?}
         }
         if (this.level() instanceof ServerLevel server && this.companionId != null) {
             CompanionIndex.forServer(server.getServer()).remove(this.companionId, this.getUUID());
@@ -1148,10 +1148,10 @@ public abstract class CompanionEntity extends PathfinderMob {
 
     private static void giveTo(Player player, ItemStack stack) {
         //? if >=26.3 {
-        /*player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
-        *///?} else {
-        player.getInventory().placeItemBackInInventory(stack);
-        //?}
+        player.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
+        //?} else {
+        /*player.getInventory().placeItemBackInInventory(stack);
+        *///?}
     }
 
     /** Server: shows (or ends) the nap pose. Set by nap goals; pose only, the mode and HUD are unchanged. */
@@ -1585,10 +1585,10 @@ public abstract class CompanionEntity extends PathfinderMob {
                 ItemStack stack = new ItemStack(item);
                 if (!owner.getInventory().add(stack)) {
                     //? if >=26.3 {
-                    /*owner.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
-                    *///?} else {
-                    owner.getInventory().placeItemBackInInventory(stack);
-                    //?}
+                    owner.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
+                    //?} else {
+                    /*owner.getInventory().placeItemBackInInventory(stack);
+                    *///?}
                 }
             }
         }
