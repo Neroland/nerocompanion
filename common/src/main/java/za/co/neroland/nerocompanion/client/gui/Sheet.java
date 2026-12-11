@@ -2,8 +2,8 @@ package za.co.neroland.nerocompanion.client.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //? if <26.4 {
-import net.minecraft.client.renderer.RenderPipelines;
-//?}
+/*import net.minecraft.client.renderer.RenderPipelines;
+*///?}
 import net.minecraft.resources.Identifier;
 
 import za.co.neroland.nerocompanion.NeroCompanionCommon;
@@ -40,10 +40,10 @@ public final class Sheet {
             return;
         }
         //? if >=26.4 {
-        /*g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURE, x, y, u, v, w, h, srcW, srcH, SIZE, SIZE, argb);
-        *///?} else if >=1.21.2 {
-        g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, u, v, w, h, srcW, srcH, SIZE, SIZE, argb);
-        //?} else {
+        g.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURE, x, y, u, v, w, h, srcW, srcH, SIZE, SIZE, argb);
+        //?} else if >=1.21.2 {
+        /*g.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, u, v, w, h, srcW, srcH, SIZE, SIZE, argb);
+        *///?} else {
         /*com.mojang.blaze3d.systems.RenderSystem.setShaderColor(((argb >> 16) & 0xFF) / 255.0F,
                 ((argb >> 8) & 0xFF) / 255.0F, (argb & 0xFF) / 255.0F, ((argb >>> 24) & 0xFF) / 255.0F);
         com.mojang.blaze3d.systems.RenderSystem.enableBlend();

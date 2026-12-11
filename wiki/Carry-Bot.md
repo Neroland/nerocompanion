@@ -1,6 +1,6 @@
 # Carry Bot
 
-A walking bot with a big tub. Crafted from glass, a Blank Chip, 2 iron ingots, redstone and a chest.
+A walking bot with a big tub. Crafted from glass, a Blank Companion Chip, 2 iron ingots, redstone and a chest.
 
 - **Battery** 36 000 FE. **Health** 20. **Chip slots** 3. **Cargo** 27 slots (36 with a Cargo Rack chip).
 - **Modes**: Follow, Stay, Carry, Sleep.

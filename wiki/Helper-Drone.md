@@ -1,6 +1,6 @@
 # Helper Drone
 
-A small flying drone and the easiest companion to start with. Crafted from glass, a Blank Chip, 2 iron ingots,
+A small flying drone and the easiest companion to start with. Crafted from glass, a Blank Companion Chip, 2 iron ingots,
 redstone and a feather.
 
 - **Battery** 24 000 FE. **Health** 10. **Chip slots** 2 (any category).

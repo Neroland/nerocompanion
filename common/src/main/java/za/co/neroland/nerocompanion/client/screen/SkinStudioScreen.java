@@ -227,7 +227,7 @@ public class SkinStudioScreen extends CompanionScreenBase<CompanionMenu> {
     }
 
     //? if >=26.4 {
-    /*// 26.4 dropped the inventory figure's explicit look point; this is the same figure facing the given point.
+    // 26.4 dropped the inventory figure's explicit look point; this is the same figure facing the given point.
     private static void drawTurntable(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, float scale,
             float yOffset, float lookX, float lookY, net.minecraft.world.entity.LivingEntity entity) {
         net.minecraft.client.renderer.entity.state.EntityRenderState state = net.minecraft.client.Minecraft
@@ -255,7 +255,7 @@ public class SkinStudioScreen extends CompanionScreenBase<CompanionMenu> {
         }
         g.entity(state, scale, new org.joml.Vector3f(0.0F, height, 0.0F), pose, camera, x0, y0, x1, y1);
     }
-    *///?}
+    //?}
 
     /** Draws the companion in the stage wearing the selected card's look; false when it cannot be drawn. */
     private boolean drawPreview(GuiGraphicsExtractor g, Payloads.CompanionSnapshot s, Card selected, int x0, int y0,
@@ -277,11 +277,11 @@ public class SkinStudioScreen extends CompanionScreenBase<CompanionMenu> {
         za.co.neroland.nerocompanion.client.LookPreview.begin(entity.getId(), skin, hat);
         try {
             //? if >=26.4 {
-            /*drawTurntable(g, x0, y0, x0 + w, y0 + h, scale, 0.0625F, mouseX, cy, entity);
-            *///?} else if >=26.1 {
-            net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(g, x0, y0,
+            drawTurntable(g, x0, y0, x0 + w, y0 + h, scale, 0.0625F, mouseX, cy, entity);
+            //?} else if >=26.1 {
+            /*net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(g, x0, y0,
                     x0 + w, y0 + h, scale, 0.0625F, mouseX, cy, entity);
-            //?} else if >=1.20.2 {
+            *///?} else if >=1.20.2 {
             /*net.minecraft.client.gui.screens.inventory.InventoryScreen.renderEntityInInventoryFollowsMouse(g, x0, y0,
                     x0 + w, y0 + h, scale, 0.0625F, mouseX, cy, entity);
             *///?} else {

@@ -18,7 +18,7 @@ The Guard Protocol chip adds Guard to any companion (one with no attack only kee
 
 ## Crafting
 
-Every bot and drone Capsule is shapeless: **glass + Blank Chip + iron + redstone + the type's reagent**.
+Every bot and drone Capsule is shapeless: **glass + Blank Companion Chip + iron + redstone + the type's reagent**.
 
 | Companion | Iron ingots | Reagent |
 |---|---|---|

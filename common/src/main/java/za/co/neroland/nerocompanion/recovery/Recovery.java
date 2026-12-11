@@ -357,10 +357,10 @@ public final class Recovery {
         CapsuleItem.store(server, capsule, record, CompanionBayBlockEntity.percent(record.energyFe(),
                 CompanionBayBlockEntity.capacityOf(server, record)), reclaim.ticket());
         //? if >=26.3 {
-        /*player.getInventory().placeItemBackInInventory(capsule, net.minecraft.util.Prediction.SERVER_ONLY);
-        *///?} else {
-        player.getInventory().placeItemBackInInventory(capsule);
-        //?}
+        player.getInventory().placeItemBackInInventory(capsule, net.minecraft.util.Prediction.SERVER_ONLY);
+        //?} else {
+        /*player.getInventory().placeItemBackInInventory(capsule);
+        *///?}
         za.co.neroland.nerocompanion.progression.CompanionProgress.recovered(server, player.getUUID());
         return Payloads.Feedback.ok("gui.nerocompanion.bay.reclaimed.ok", displayName(record));
     }

@@ -1,6 +1,6 @@
 # Combat Bot
 
-A small walking turret that guards you. Crafted from glass, a Blank Chip, 2 iron ingots, redstone, an iron sword
+A small walking turret that guards you. Crafted from glass, a Blank Companion Chip, 2 iron ingots, redstone, an iron sword
 and a shield.
 
 - **Battery** 40 000 FE. **Health** 12, no natural healing. **Attack** 4. **Chip slots** 3.

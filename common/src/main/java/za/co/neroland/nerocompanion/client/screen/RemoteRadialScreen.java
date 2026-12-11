@@ -277,7 +277,7 @@ public class RemoteRadialScreen extends Screen {
     }
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     public void extractRenderState(GuiGraphicsExtractor g) {
         this.draw(g, g.mouseX(), g.mouseY());
     }
@@ -285,8 +285,8 @@ public class RemoteRadialScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor g) {
     }
-    *///?} else if >=26.1 {
-    @Override
+    //?} else if >=26.1 {
+    /*@Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         this.draw(g, mouseX, mouseY);
     }
@@ -294,7 +294,7 @@ public class RemoteRadialScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
     }
-    //?} else {
+    *///?} else {
     /*@Override
     public void render(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         this.draw(g, mouseX, mouseY);

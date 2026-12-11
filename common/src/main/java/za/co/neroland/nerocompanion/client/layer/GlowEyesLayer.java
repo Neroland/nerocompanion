@@ -82,11 +82,11 @@ public class GlowEyesLayer extends RenderLayer<CompanionRenderer.State, EntityMo
     private static void submit(SubmitNodeCollector collector, CompanionModel model, CompanionRenderer.State state,
             PoseStack poseStack, RenderType type, int argb) {
         //? if >=26.3 {
-        /*collector.order(1).submitModel(model, state, poseStack, type, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, argb);
-        *///?} else {
-        collector.order(1).submitModel(model, state, poseStack, type, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, argb,
+        collector.order(1).submitModel(model, state, poseStack, type, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, argb);
+        //?} else {
+        /*collector.order(1).submitModel(model, state, poseStack, type, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, argb,
                 null);
-        //?}
+        *///?}
     }
     //?} else if >=1.21.2 {
     /*@Override
@@ -126,19 +126,19 @@ public class GlowEyesLayer extends RenderLayer<CompanionRenderer.State, EntityMo
             models.glowBody().renderToBuffer(poseStack, buffers.getBuffer(type), FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                     band);
             //?} else {
-            models.glowBody().renderToBuffer(poseStack, buffers.getBuffer(type), FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+            /^models.glowBody().renderToBuffer(poseStack, buffers.getBuffer(type), FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                     channel(band, 16), channel(band, 8), channel(band, 0), channel(band, 24));
-            //?}
+            ^///?}
         }
         models.glowEyes().setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         //? if >=1.21 {
         models.glowEyes().renderToBuffer(poseStack, buffers.getBuffer(type), FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                 eyeColour(info, models.glowEyes().activeEye()));
         //?} else {
-        int colour = eyeColour(info, models.glowEyes().activeEye());
+        /^int colour = eyeColour(info, models.glowEyes().activeEye());
         models.glowEyes().renderToBuffer(poseStack, buffers.getBuffer(type), FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                 channel(colour, 16), channel(colour, 8), channel(colour, 0), channel(colour, 24));
-        //?}
+        ^///?}
     }
     *///?}
 

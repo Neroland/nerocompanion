@@ -51,7 +51,7 @@ public final class ModItems {
             key -> new Item(new Item.Properties().setId(key)));
 
     // --- look unlock items (010 section 6): consumed in the Skin Studio by an item-rule skin or hat --------------
-    /** Unlocks the Mining Bot's Hazard skin: Blank Chip + yellow dye + black dye. */
+    /** Unlocks the Mining Bot's Hazard skin: Blank Companion Chip + yellow dye + black dye. */
     public static final RegistryEntry<Item> HAZARD_DECAL = ITEMS.register("hazard_decal",
             key -> new Item(new Item.Properties().setId(key)));
     /** Unlocks the Scrap Bucket hat: dropped by a Scrap Egg when it hatches. */

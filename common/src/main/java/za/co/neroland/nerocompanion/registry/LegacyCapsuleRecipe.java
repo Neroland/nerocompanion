@@ -31,8 +31,8 @@ public final class LegacyCapsuleRecipe extends ShapelessRecipe {
         //? if >=1.20.2 {
         super(base.getGroup(), base.category(), result(base, blueprint), base.getIngredients());
         //?} else {
-        super(base.getId(), base.getGroup(), base.category(), result(base, blueprint), base.getIngredients());
-        //?}
+        /^super(base.getId(), base.getGroup(), base.category(), result(base, blueprint), base.getIngredients());
+        ^///?}
         this.base = base;
         this.blueprint = blueprint;
     }
@@ -69,7 +69,7 @@ public final class LegacyCapsuleRecipe extends ShapelessRecipe {
             return new LegacyCapsuleRecipe(VANILLA.fromNetwork(buf), buf.readResourceLocation());
         }
         //?} else {
-        @Override
+        /^@Override
         public LegacyCapsuleRecipe fromJson(Identifier id, JsonObject json) {
             ShapelessRecipe base = VANILLA.fromJson(id, GsonHelper.getAsJsonObject(json, "recipe"));
             Identifier blueprint = Identifier.parse(GsonHelper.getAsString(json, "blueprint"));
@@ -80,7 +80,7 @@ public final class LegacyCapsuleRecipe extends ShapelessRecipe {
         public LegacyCapsuleRecipe fromNetwork(Identifier id, FriendlyByteBuf buf) {
             return new LegacyCapsuleRecipe(VANILLA.fromNetwork(id, buf), buf.readResourceLocation());
         }
-        //?}
+        ^///?}
 
         @Override
         public void toNetwork(FriendlyByteBuf buf, LegacyCapsuleRecipe recipe) {

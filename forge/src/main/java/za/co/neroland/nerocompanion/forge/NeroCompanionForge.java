@@ -92,12 +92,12 @@ public final class NeroCompanionForge {
         //? if >=1.20.5 {
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent.Post event) -> tick(event.getServer()));
         //?} else {
-        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent event) -> {
+        /^net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent event) -> {
             if (event.phase == TickEvent.Phase.END) {
                 tick(event.getServer());
             }
         });
-        //?}
+        ^///?}
     }
 
     private static void tick(net.minecraft.server.MinecraftServer server) {

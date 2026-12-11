@@ -1,6 +1,6 @@
 # Repair Bot
 
-A walking bot with welder arms. Crafted from glass, a Blank Chip, 2 iron ingots, redstone and a grindstone.
+A walking bot with welder arms. Crafted from glass, a Blank Companion Chip, 2 iron ingots, redstone and a grindstone.
 
 - **Battery** 36 000 FE. **Health** 20. **Chip slots** 3.
 - **Modes**: Follow, Stay, Repair, Sleep.

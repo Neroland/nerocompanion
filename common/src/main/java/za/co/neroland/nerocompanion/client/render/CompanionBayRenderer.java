@@ -157,10 +157,10 @@ public class CompanionBayRenderer implements BlockEntityRenderer<CompanionBayBlo
             pose.pushPose();
             pose.translate(0.5F, 0.0F, 0.5F);
             //? if >=26.3 {
-            /*pose.rotate(Axis.YP.rotationDegrees(-90.0F * turns));
-            *///?} else {
-            pose.mulPose(Axis.YP.rotationDegrees(-90.0F * turns));
-            //?}
+            pose.rotate(Axis.YP.rotationDegrees(-90.0F * turns));
+            //?} else {
+            /*pose.mulPose(Axis.YP.rotationDegrees(-90.0F * turns));
+            *///?}
             pose.translate(-0.5F, 0.0F, -0.5F);
             float half = ICON_PX / 2.0F;
             pose.translate((PORTS[i][0] + 0.5F + half) / 16.0F, (PORTS[i][1] + 0.5F + half) / 16.0F, -0.4F / 16.0F);

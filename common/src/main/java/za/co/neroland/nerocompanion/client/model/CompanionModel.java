@@ -221,12 +221,12 @@ public class CompanionModel extends EntityModel<LivingEntityRenderState> {
                     && !info.aggressive;
             if (!scanning && !info.preview) {
                 //? if >=26.4 {
-                /*look.yRot += Math.clamp(info.headYaw, -0.9F, 0.9F);
+                look.yRot += Math.clamp(info.headYaw, -0.9F, 0.9F);
                 look.xRot += Math.clamp(info.headPitch, -0.5F, 0.5F);
-                *///?} else {
-                look.yRot += Mth.clamp(info.headYaw, -0.9F, 0.9F);
+                //?} else {
+                /*look.yRot += Mth.clamp(info.headYaw, -0.9F, 0.9F);
                 look.xRot += Mth.clamp(info.headPitch, -0.5F, 0.5F);
-                //?}
+                *///?}
             }
         }
         this.walk(info.walkPos, speed, age);

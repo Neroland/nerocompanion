@@ -9,9 +9,9 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 *///?}
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 //? if <26.4 {
-import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+/*import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-//?}
+*///?}
 //? if >=1.21.6 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 //?} else {
@@ -50,35 +50,35 @@ public final class NeroCompanionFabricClient implements ClientModInitializer {
             public <E extends Entity> void register(EntityType<? extends E> type,
                     EntityRendererProvider<E> provider) {
                 //? if >=26.4 {
-                /*net.minecraft.core.Registry.register(
+                net.minecraft.core.Registry.register(
                         net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER,
                         net.minecraft.resources.ResourceKey.create(
                                 net.minecraft.client.core.registries.ClientRegistries.ENTITY_RENDERER,
                                 net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type)),
                         provider);
-                *///?} else {
-                EntityRendererRegistry.register(type, provider);
-                //?}
+                //?} else {
+                /*EntityRendererRegistry.register(type, provider);
+                *///?}
             }
         });
         //? if >=26.4 {
-        /*blockEntityRenderer(ModBlockEntities.CHARGING_PAD.get(), ctx -> new ChargingPadRenderer());
+        blockEntityRenderer(ModBlockEntities.CHARGING_PAD.get(), ctx -> new ChargingPadRenderer());
         blockEntityRenderer(ModBlockEntities.COMPANION_BAY.get(), ctx -> new CompanionBayRenderer());
         menuScreen(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
         menuScreen(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
-        *///?} else {
-        BlockEntityRendererRegistry.register(ModBlockEntities.CHARGING_PAD.get(), ctx -> new ChargingPadRenderer());
+        //?} else {
+        /*BlockEntityRendererRegistry.register(ModBlockEntities.CHARGING_PAD.get(), ctx -> new ChargingPadRenderer());
         BlockEntityRendererRegistry.register(ModBlockEntities.COMPANION_BAY.get(), ctx -> new CompanionBayRenderer());
         MenuScreens.register(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
         MenuScreens.register(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
-        //?}
+        *///?}
         //? if >=26.4 {
-        /*HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NeroCompanionCommon.MOD_ID, "companion_hud"),
-                graphics -> CompanionHud.render(graphics));
-        *///?} else if >=1.21.6 {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NeroCompanionCommon.MOD_ID, "companion_hud"),
+                graphics -> CompanionHud.render(graphics));
+        //?} else if >=1.21.6 {
+        /*HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NeroCompanionCommon.MOD_ID, "companion_hud"),
                 (graphics, delta) -> CompanionHud.render(graphics));
-        //?} else {
+        *///?} else {
         /*HudRenderCallback.EVENT.register((graphics, delta) -> CompanionHud.render(graphics));
         *///?}
         //? if >=26.1 {
@@ -105,7 +105,7 @@ public final class NeroCompanionFabricClient implements ClientModInitializer {
     }
     //? if >=26.4 {
 
-    /*// 26.4 keeps renderers and menu screens in client registries; Fabric leaves them open until mod initialisation ends.
+    // 26.4 keeps renderers and menu screens in client registries; Fabric leaves them open until mod initialisation ends.
     private static <T extends net.minecraft.world.level.block.entity.BlockEntity,
             S extends net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState>
             void blockEntityRenderer(net.minecraft.world.level.block.entity.BlockEntityType<? extends T> type,
@@ -128,5 +128,5 @@ public final class NeroCompanionFabricClient implements ClientModInitializer {
                         net.minecraft.core.registries.BuiltInRegistries.MENU.getKey(type)),
                 constructor);
     }
-    *///?}
+    //?}
 }

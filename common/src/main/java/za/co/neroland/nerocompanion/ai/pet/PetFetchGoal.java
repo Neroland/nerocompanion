@@ -193,10 +193,10 @@ public class PetFetchGoal extends Goal {
         pet.setJob(null);
         // Into the inventory, or at the owner's feet when it is full.
         //? if >=26.3 {
-        /*owner.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
-        *///?} else {
-        owner.getInventory().placeItemBackInInventory(stack);
-        //?}
+        owner.getInventory().placeItemBackInInventory(stack, net.minecraft.util.Prediction.SERVER_ONLY);
+        //?} else {
+        /*owner.getInventory().placeItemBackInInventory(stack);
+        *///?}
         pet.jobDone();
         return true;
     }

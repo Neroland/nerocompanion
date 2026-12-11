@@ -153,12 +153,12 @@ public abstract class CompanionScreenBase<T extends AbstractContainerMenu> exten
 
     protected static void clickSound() {
         //? if >=26.4 {
-        /*Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(
                 net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(
                         za.co.neroland.nerocompanion.registry.ModSounds.UI_CLICK.get()), 1.0F, 0.25F));
-        *///?} else {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(za.co.neroland.nerocompanion.registry.ModSounds.UI_CLICK.get(), 1.0F));
-        //?}
+        //?} else {
+        /*Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(za.co.neroland.nerocompanion.registry.ModSounds.UI_CLICK.get(), 1.0F));
+        *///?}
     }
 
     protected static boolean inside(double mx, double my, int x, int y, int w, int h) {
@@ -264,7 +264,7 @@ public abstract class CompanionScreenBase<T extends AbstractContainerMenu> exten
     // =================================================================================================
 
     //? if >=26.4 {
-    /*@Override
+    @Override
     public void extractContents(GuiGraphicsExtractor g) {
         this.drawAll(g, g.mouseX(), g.mouseY(), g.partialTicks());
         super.extractContents(g);
@@ -274,8 +274,8 @@ public abstract class CompanionScreenBase<T extends AbstractContainerMenu> exten
     @Override
     protected void extractLabels(GuiGraphicsExtractor g) {
     }
-    *///?} else if >=26.1 {
-    @Override
+    //?} else if >=26.1 {
+    /*@Override
     public void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         this.drawAll(g, mouseX, mouseY, partialTick);
         super.extractContents(g, mouseX, mouseY, partialTick);
@@ -285,7 +285,7 @@ public abstract class CompanionScreenBase<T extends AbstractContainerMenu> exten
     @Override
     protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
     }
-    //?} else {
+    *///?} else {
     /*@Override
     protected void renderBg(GuiGraphicsExtractor g, float partialTick, int mouseX, int mouseY) {
         this.drawAll(g, mouseX, mouseY, partialTick);
