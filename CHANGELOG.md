@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-12
+
+### Added
+
+- Hovering an empty chip slot on the **Companion screen** now lists the chips that companion accepts, grouped by
+  category (stat, capability, cosmetic), in the same style as the upgrade-slot hints across the Neroland mods.
+  The Scrapling's slot lists only the cosmetic chips.
+
+### Changed
+
+- Requires Neroland Core 1.35.0.
+- Dependencies: NeoForge 26.4.0.24-beta, Forge 26.4-67.0.4, NeroColonies 1.4.0, NeroEconomy 0.13.1,
+  NeroLogistics 0.14.1, NeroSecurity 0.14.0, NeroSpace 2.17.1.
+
 ## [0.12.4] - 2026-12-11
 
 ### Changed

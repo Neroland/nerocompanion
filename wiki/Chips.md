@@ -5,6 +5,7 @@ Chips upgrade a companion. Every chip starts from a **Blank Companion Chip** (co
 ## Fitting and removing
 
 - Hold a chip and click an empty slot on the **Companion screen**, or right-click your companion with it.
+- Hover over an empty chip slot to see which chips that companion accepts, listed by category.
 - Click a fitted chip to take it out; it goes back to your inventory (or your feet if it is full).
 - Helper and Scout Drones have **2** slots, the bots **3**, the Scrapling **1** for cosmetic chips only.
 - One chip of each kind per companion (any tier), and some kinds cannot be fitted together:

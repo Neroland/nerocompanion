@@ -18,6 +18,7 @@ import org.jetbrains.annotations.Nullable;
 import za.co.neroland.nerocompanion.chip.ChipItem;
 import za.co.neroland.nerocompanion.chip.ChipKind;
 import za.co.neroland.nerocompanion.chip.ChipKinds;
+import za.co.neroland.nerocompanion.chip.ChipSlotHint;
 import za.co.neroland.nerocompanion.client.ClientState;
 import za.co.neroland.nerocompanion.client.ClientText;
 import za.co.neroland.nerocompanion.client.CompanionColours;
@@ -333,12 +334,7 @@ public class CompanionScreen extends CompanionScreenBase<CompanionMenu> {
                     Sheet.blit(g, sx, sy, 0, 80, 18, 18);
                 }
                 if (inside(mx, my, sx, sy, 18, 18)) {
-                    if (single != null) {
-                        Component cat = Component.translatable("chip.nerocompanion.category." + single.id());
-                        this.tooltip(Component.translatable("gui.nerocompanion.chip.empty_cat.tip", cat, cat));
-                    } else {
-                        this.tooltip(Component.translatable("gui.nerocompanion.chip.empty.tip"));
-                    }
+                    this.tooltip(ChipSlotHint.lines(s.chipCategoryMask()));
                 }
             }
             if (hot) {
