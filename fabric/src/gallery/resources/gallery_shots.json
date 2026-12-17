@@ -1,8 +1,17 @@
 {
   "prefix": "nerocompanion",
-  "origin": { "pos": [0.5, 200.0, 0.5], "yaw": 0.0, "pitch": 0.0 },
+  "origin": {
+    "pos": [
+      0.5,
+      200.0,
+      0.5
+    ],
+    "yaw": 0.0,
+    "pitch": 0.0
+  },
   "setup": [
     "gamerule advance_time false",
+    "time set noon",
     "fill -12 199 -14 55 199 -1 minecraft:deepslate_tiles",
     "fill -12 199 0 -1 199 63 minecraft:deepslate_tiles",
     "fill 40 199 0 55 199 63 minecraft:deepslate_tiles",
@@ -12,15 +21,128 @@
     "wait 40"
   ],
   "shots": [
-    { "slug": "companion_lineup", "commands": [], "camera": [1.5, 201.0, -1.0], "yaw": -56.0, "pitch": 10.0 },
-    { "slug": "type_skins", "commands": [], "camera": [9.0, 201.2, 4.0], "yaw": 0.0, "pitch": 24.0 },
-    { "slug": "aurora_skins_at_night", "commands": ["time set midnight"], "camera": [9.0, 201.2, 9.0], "yaw": 0.0, "pitch": 24.0, "settleTicks": 80 },
-    { "slug": "hats", "commands": ["time set noon"], "camera": [15.0, 201.6, 24.0], "yaw": 0.0, "pitch": 26.0 },
-    { "slug": "working_poses", "commands": [], "camera": [15.0, 201.4, 44.0], "yaw": 0.0, "pitch": 24.0, "settleTicks": 80 },
-    { "slug": "chargers", "commands": [], "camera": [5.5, 201.6, 1.0], "yaw": 36.0, "pitch": 19.0 },
-    { "slug": "companion_bay_screen", "commands": [], "camera": [3.5, 200.0, 8.5], "yaw": 90.0, "pitch": 20.0, "open": [1, 200, 8] },
-    { "slug": "chips_and_items", "commands": [], "camera": [7.5, 202.0, 53.0], "yaw": 0.0, "pitch": 6.0 },
-    { "slug": "capsules_and_scrap_eggs", "commands": [], "camera": [18.5, 201.4, 54.5], "yaw": 0.0, "pitch": 0.0 },
-    { "slug": "stage_overview", "commands": [], "camera": [-8.0, 214.0, -8.0], "yaw": -36.0, "pitch": 18.0 }
+    {
+      "slug": "stage_hero",
+      "commands": [],
+      "camera": [
+        -1.0,
+        207.0,
+        -1.0
+      ],
+      "yaw": -36.0,
+      "pitch": 17.0
+    },
+    {
+      "slug": "standard_lineup",
+      "commands": [],
+      "camera": [
+        13.5,
+        202.0,
+        -1.5
+      ],
+      "yaw": 0.0,
+      "pitch": 30.0
+    },
+    {
+      "slug": "type_skins",
+      "commands": [],
+      "camera": [
+        16.5,
+        203.0,
+        1.0
+      ],
+      "yaw": 0.0,
+      "pitch": 30.0
+    },
+    {
+      "slug": "aurora_skins_at_night",
+      "commands": [
+        "time set midnight",
+        "effect give @a minecraft:night_vision infinite 0 true"
+      ],
+      "camera": [
+        13.5,
+        203.0,
+        6.0
+      ],
+      "yaw": 0.0,
+      "pitch": 30.0,
+      "settleTicks": 80
+    },
+    {
+      "slug": "hats",
+      "commands": [
+        "time set noon",
+        "effect clear @a"
+      ],
+      "camera": [
+        13.5,
+        203.0,
+        16.0
+      ],
+      "yaw": 0.0,
+      "pitch": 30.0
+    },
+    {
+      "slug": "working_poses",
+      "commands": [],
+      "camera": [
+        13.5,
+        203.0,
+        41.0
+      ],
+      "yaw": 0.0,
+      "pitch": 30.0,
+      "settleTicks": 80
+    },
+    {
+      "slug": "chargers",
+      "commands": [],
+      "camera": [
+        -2.5,
+        203.0,
+        8.5
+      ],
+      "yaw": -90.0,
+      "pitch": 40.0
+    },
+    {
+      "slug": "companion_bay_screen",
+      "commands": [],
+      "camera": [
+        3.5,
+        200.0,
+        8.5
+      ],
+      "yaw": 90.0,
+      "pitch": 20.0,
+      "open": [
+        1,
+        200,
+        8
+      ]
+    },
+    {
+      "slug": "chips_and_items",
+      "commands": [],
+      "camera": [
+        7.5,
+        202.0,
+        53.0
+      ],
+      "yaw": 0.0,
+      "pitch": 6.0
+    },
+    {
+      "slug": "capsules_and_scrap_eggs",
+      "commands": [],
+      "camera": [
+        19.0,
+        201.5,
+        52.5
+      ],
+      "yaw": 0.0,
+      "pitch": 0.0
+    }
   ]
 }
