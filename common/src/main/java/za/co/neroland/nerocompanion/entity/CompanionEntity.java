@@ -240,6 +240,10 @@ public abstract class CompanionEntity extends PathfinderMob {
     private GalleryPose galleryPose;
     /** Save key of the gallery-display marker. */
     private static final String GALLERY_KEY = "nerocompanion_gallery";
+    /** A display companion whose pose is saved with it, so it is still there after a reload. */
+    private boolean exhibit;
+    /** Save key of an exhibit's pose. */
+    private static final String EXHIBIT_KEY = "nerocompanion_exhibit";
 
     /** One WARN per server run for undecodable records (no personal data in it). */
     private static final AtomicBoolean BROKEN_WARNED = new AtomicBoolean();
@@ -888,6 +892,18 @@ public abstract class CompanionEntity extends PathfinderMob {
         this.needsEvaluation = true;
     }
 
+    /**
+     * Server, before the entity is added: makes this an ownerless display companion that keeps {@code pose} across
+     * reloads (an exhibit in a demo world). Everything else is as {@link #markGalleryDisplay}; with an energy percent
+     * in the pose, its battery is held there, so a charger it stands on always has something to charge.
+     */
+    public void markExhibit(CompanionRecord record, GalleryPose pose) {
+        this.applyRecord(record.withPrivate(CompanionRecord.NO_OWNER, Optional.empty(), new CompoundTag()));
+        this.setPersistenceRequired();
+        this.markGalleryDisplay(pose);
+        this.exhibit = true;
+    }
+
     /** Whether this is a creative-gallery display companion. */
     public boolean isGalleryDisplay() {
         return this.galleryDisplay;
@@ -1415,6 +1431,9 @@ public abstract class CompanionEntity extends PathfinderMob {
         }
         this.applyNamePrivacy(za.co.neroland.nerocompanion.privacy.CompanionPrivacy.namesShown(server.getServer(),
                 this.ownerId));
+        if (this.exhibit && pose.energyPercent() >= 0) {
+            this.energy.setStored(this.energy.capacity() * pose.energyPercent() / 100L);
+        }
         this.getNavigation().stop();
         this.setDeltaMovement(Vec3.ZERO);
         if (this.locomotion() == Locomotion.FLYING && !this.isNoGravity()) {
@@ -1978,6 +1997,9 @@ public abstract class CompanionEntity extends PathfinderMob {
         }
         if (this.galleryDisplay) {
             output.store(GALLERY_KEY, com.mojang.serialization.Codec.BOOL, true);
+            if (this.exhibit && this.galleryPose != null) {
+                output.store(EXHIBIT_KEY, GalleryPose.CODEC, this.galleryPose);
+            }
         }
 
     }
@@ -2007,6 +2029,12 @@ public abstract class CompanionEntity extends PathfinderMob {
             }
         });
         this.galleryDisplay = input.read(GALLERY_KEY, com.mojang.serialization.Codec.BOOL).orElse(false);
+        Optional<GalleryPose> savedPose = this.galleryDisplay ? input.read(EXHIBIT_KEY, GalleryPose.CODEC)
+                : Optional.empty();
+        this.exhibit = savedPose.isPresent();
+        if (this.exhibit) {
+            this.galleryPose = savedPose.get();
+        }
 
     }
 }

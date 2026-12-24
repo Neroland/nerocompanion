@@ -288,6 +288,17 @@ public class CompanionBayBlockEntity extends AbstractMachineBlockEntity {
         return true;
     }
 
+    /** Server: parks an ownerless exhibit {@code record} here. It never enters the Recovery Ledger. */
+    public boolean parkExhibit(CompanionRecord record) {
+        if (!CompanionRecord.NO_OWNER.equals(record.ownerId()) || this.unreadableParked != null
+                || this.slots.park(record) < 0) {
+            return false;
+        }
+        this.setChanged();
+        this.syncToClients();
+        return true;
+    }
+
     /** Server: lets {@code companionId} out next to the Bay, if it is {@code player}'s and the caps allow. */
     public Payloads.Feedback unpark(ServerPlayer player, UUID companionId) {
         int index = this.slots.indexOf(companionId);
@@ -358,6 +369,11 @@ public class CompanionBayBlockEntity extends AbstractMachineBlockEntity {
         if (!(this.level instanceof ServerLevel server)) {
             return;
         }
+        if (CompanionRecord.NO_OWNER.equals(record.ownerId())) {
+            // An exhibit: no ledger entry to move, just an ownerless Capsule.
+            this.dropUnbound(record);
+            return;
+        }
         RecoveryBook.HandOutResult result = Recovery.handOut(server.getServer(), record,
                 HomePos.of(server, this.worldPosition));
         if (result.action() == RecoveryBook.HandOut.UNBIND) {
@@ -391,8 +407,8 @@ public class CompanionBayBlockEntity extends AbstractMachineBlockEntity {
         boolean changed = false;
         for (int i = 0; i < BaySlots.SIZE; i++) {
             Optional<CompanionRecord> slot = this.slots.get(i);
-            if (slot.isEmpty()) {
-                continue;
+            if (slot.isEmpty() || CompanionRecord.NO_OWNER.equals(slot.get().ownerId())) {
+                continue; // Empty, or an ownerless exhibit, which the ledger never lists.
             }
             CompanionRecord record = slot.get();
             Optional<za.co.neroland.nerocompanion.recovery.LedgerEntry> entry = book.get(record.companionId());
