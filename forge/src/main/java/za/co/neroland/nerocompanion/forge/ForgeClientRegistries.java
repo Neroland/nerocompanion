@@ -1,11 +1,9 @@
 package za.co.neroland.nerocompanion.forge;
 
 //? if >=26.4 {
-import java.util.Map;
 import java.util.function.Function;
 
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.client.particle.SpriteSet;
@@ -15,11 +13,12 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 
 // Forge 26.4 client-registry helpers. 26.4 keeps menu screens, renderers and particle providers in client
 // registries; Forge 26.4 freezes them before mods load and fires no register event for them, so each registry is
-// opened just long enough to add this mod's entries. Call from {@code FMLClientSetupEvent#enqueueWork}.
+// opened just long enough to add this mod's entries. Call from {@code FMLClientSetupEvent#enqueueWork}, except
+// {@code spriteParticle}: vanilla reads the particle providers before client setup, so call that one as soon as the
+// particle types are registered.
 final class ForgeClientRegistries {
 
     private ForgeClientRegistries() {
@@ -59,52 +58,28 @@ final class ForgeClientRegistries {
         registerClient(BuiltInClientRegistries.ENTITY_RENDERER, BuiltInRegistries.ENTITY_TYPE.getKey(type), provider);
     }
 
-    // A sprite-backed particle provider. Vanilla's own path for this ({@code ParticleResources.register} with a
-    // sprite registration, which NeoForge exposes) is private and Forge 26.4 has no hook, so the sprite set the
-    // particle texture reload fills is added to {@code ParticleResources.SPRITE_SETS} by reflection, and the
-    // provider also goes into the running engine's lookup (built before mods register anything).
-    static <T extends ParticleOptions> void spriteParticle(ParticleType<T> type,
-            Function<SpriteSet, ParticleProvider<T>> factory) {
-        Identifier id = BuiltInRegistries.PARTICLE_TYPE.getKey(type);
-        ParticleProvider<T> provider =
-                factory.apply(spriteSet(ResourceKey.create(ClientRegistries.PARTICLE_PROVIDER, id)));
-        registerClient(BuiltInClientRegistries.PARTICLE_PROVIDER, id, provider);
-        try {
-            java.lang.reflect.Field engineResources =
-                    net.minecraft.client.particle.ParticleEngine.class.getDeclaredField("resourceManager");
-            engineResources.setAccessible(true);
-            Object resources = engineResources.get(net.minecraft.client.Minecraft.getInstance().particleEngine);
-            java.lang.reflect.Field providers = ParticleResources.class.getDeclaredField("providers");
-            providers.setAccessible(true);
-            @SuppressWarnings("unchecked")
-            Map<ParticleType<?>, ParticleProvider<?>> lookup =
-                    (Map<ParticleType<?>, ParticleProvider<?>>) providers.get(resources);
-            lookup.putIfAbsent(type, provider);
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            throw new IllegalStateException("Could not add the particle provider " + id, e);
-        }
-    }
-
+    // A sprite-backed particle provider. Vanilla's private ParticleResources.register(registry, type, registration)
+    // adds the provider and the sprite set the particle texture reload fills; Forge 26.4 has no public route to it.
     @SuppressWarnings("unchecked")
-    private static SpriteSet spriteSet(ResourceKey<ParticleProvider<?>> key) {
-        try {
-            java.lang.reflect.Field field = ParticleResources.class.getDeclaredField("SPRITE_SETS");
-            field.setAccessible(true);
-            Map<ResourceKey<ParticleProvider<?>>, Object> sets =
-                    (Map<ResourceKey<ParticleProvider<?>>, Object>) field.get(null);
-            synchronized (sets) {
-                Object set = sets.get(key);
-                if (set == null) {
-                    java.lang.reflect.Constructor<?> ctor = Class.forName(
-                            ParticleResources.class.getName() + "$MutableSpriteSet").getDeclaredConstructor();
-                    ctor.setAccessible(true);
-                    set = ctor.newInstance();
-                    sets.put(key, set);
-                }
-                return (SpriteSet) set;
+    static <T extends ParticleOptions> void spriteParticle(ParticleType<T> type,
+            Function<SpriteSet, ? extends ParticleProvider<T>> factory) {
+        ParticleResources.SpriteParticleRegistration<T> registration = factory::apply;
+        MappedRegistry<ParticleProvider<?>> mapped = (MappedRegistry<ParticleProvider<?>>)
+                BuiltInClientRegistries.PARTICLE_PROVIDER;
+        synchronized (mapped) {
+            mapped.unfreeze();
+            try {
+                java.lang.reflect.Method register = ParticleResources.class.getDeclaredMethod("register",
+                        net.minecraft.core.WritableRegistry.class, ParticleType.class,
+                        ParticleResources.SpriteParticleRegistration.class);
+                register.setAccessible(true);
+                register.invoke(null, mapped, type, registration);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Could not register the particle provider "
+                        + BuiltInRegistries.PARTICLE_TYPE.getKey(type), e);
+            } finally {
+                mapped.freeze();
             }
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            throw new IllegalStateException("Could not create the sprite set for " + key.identifier(), e);
         }
     }
 }

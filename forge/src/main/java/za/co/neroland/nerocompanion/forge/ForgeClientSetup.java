@@ -48,7 +48,7 @@ public final class ForgeClientSetup {
         //? if >=26.4 {
         ForgeClientRegistries.screen(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
         ForgeClientRegistries.screen(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
-        // 26.4: no RegisterRenderers or particle-provider event; both go into the client registries here.
+        // 26.4: no RegisterRenderers event; the renderers go into the client registries here.
         ClientEntityRenderers.registerAll(new ClientEntityRenderers.Sink() {
             @Override
             public <E extends Entity> void register(EntityType<? extends E> type,
@@ -59,8 +59,6 @@ public final class ForgeClientSetup {
         ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.CHARGING_PAD.get(), ctx -> new ChargingPadRenderer());
         ForgeClientRegistries.blockEntityRenderer(ModBlockEntities.COMPANION_BAY.get(),
                 ctx -> new CompanionBayRenderer());
-        za.co.neroland.nerocompanion.client.particle.CompanionParticles.registerAll(
-                ForgeClientRegistries::spriteParticle);
         //?} else {
         /*MenuScreens.register(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
         MenuScreens.register(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
@@ -70,6 +68,22 @@ public final class ForgeClientSetup {
     //? if >=1.21.9 {
     public static void init(net.minecraftforge.eventbus.api.bus.BusGroup modBus) {
         CompanionClient.init();
+        //? if >=26.4 {
+        // Particle providers are read once, when vanilla builds its particle resources, so they go in as soon as
+        // NeroCompanion's particle types exist (after its own DeferredRegister, hence LOWEST) instead of at client setup.
+        net.minecraftforge.registries.RegisterEvent.getBus(modBus).addListener(
+                net.minecraftforge.eventbus.api.listener.Priority.LOWEST, event -> {
+                    if (event.getRegistryKey().equals(net.minecraft.core.registries.Registries.PARTICLE_TYPE)) {
+                        za.co.neroland.nerocompanion.client.particle.CompanionParticles.registerAll(
+                                ForgeClientRegistries::spriteParticle);
+                        // The Capsule and Scrap Egg item models name these; item models parse in the first resource
+                        // load, which is also before client setup.
+                        za.co.neroland.nerocompanion.client.item.CompanionItemProperties.registerTypes((id, type) ->
+                                ForgeClientRegistries.registerClient(net.minecraft.client.core.registries
+                                        .BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, id, type));
+                    }
+                });
+        //?}
         //? if <26.4 {
         /*EntityRenderersEvent.RegisterRenderers.BUS.addListener(ForgeClientSetup::onRegisterRenderers);
         *///?}
