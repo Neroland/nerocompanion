@@ -1,87 +1,61 @@
-[![NeroLink App](https://img.shields.io/badge/NeroLink_App-Available_Now-60d4e8?style=for-the-badge)](https://nerolandmc.net/nerolink/) [![Explore the Neroland ecosystem](https://img.shields.io/badge/Explore-The_Neroland_Ecosystem-1a5a6c?style=for-the-badge)](https://nerolandmc.net/ecosystem/)
-
-> 📱 **The NeroLink App — your Neroland world on your phone.** Check energy, alerts and machines live, claim quest rewards and search your storage without logging in. **[Get the app at nerolandmc.net →](https://nerolandmc.net/nerolink/)**
->
-> 🌌 **Explore the Neroland ecosystem.** See how NeroCompanion fits together with the rest of the Nero mods — every mod, wiki and changelog in one place. **[View the ecosystem at nerolandmc.net →](https://nerolandmc.net/ecosystem/)** · [NeroCompanion on the website](https://nerolandmc.net/mods/nerocompanion/)
-
----
-
 # NeroCompanion
 
-**Bring one along: personal drones, helper bots and a little scrap pet that follow you, work for you and grow attached to you.**
+**Build a little drone that sits on your shoulder, then a robot crew that mines, hauls, repairs and fights beside you.**
 
-NeroCompanion is the **pets & helper robots** mod of the Neroland ecosystem. Every companion is owner-bound, lives in a **Capsule** you can carry around, runs on Forge Energy and is customised with **chips**. Mining, hauling, repairing, guarding and scouting, or just a Scrapling napping on its pad.
+![The seven NeroCompanion robots lined up together](https://raw.githubusercontent.com/Neroland/nerocompanion/main/art/gallery/nerocompanion_gallery_02_standard_lineup.png)
 
-Built on **Neroland Core**, so its upgrade modules, FE energy, progression gates and shared tags are the same ones the rest of the lineup uses. NeroCompanion has its own creative tab.
+NeroCompanion is a Minecraft robot companions and pets mod. Every companion does a real job, runs on a battery, and has a personality of its own. Start with a tiny helper made from everyday materials and end up with a crew you would hate to lose. Luckily, you never really do: a lost companion can always be brought back.
 
----
+## Why you'll want it
 
-## Seven companions
+- 🤖 **Seven companions, seven jobs.** Helper Drone, Scout Drone, Mining Bot, Carry Bot, Repair Bot, Combat Bot, and Scrapling, a pet you hatch from a Scrap Egg.
+- ⛏️ **Hand over the boring work.** Mark two corners with the Remote and let your Mining Bot dig while a Carry Bot hauls the goods.
+- 💛 **They become yours.** Each one is born with one of six personalities, from Grumpy to Show-off, and your bond grows as you play together. Go on, pat it.
+- 🎩 **Dress them up.** Unlock skins such as Graphite, Hazard and Mossback, and give your robot one of ten hats.
+- 🧩 **Upgrade with chips.** Add speed, battery and other boosts, or teach a companion a new trick.
+- 🛟 **Nobody gets left behind.** Lost a robot in a cave? Bring it back at a Companion Bay or with `/nscomp recover`.
+- ⚡ **No power mod needed.** Turn a Hand Crank Charger to top up a battery anywhere.
 
-- 🛸 **Helper Drone**: follows and perches on your shoulder, picks up what you have no room for, scouts, and lights the way with a Lamp chip.
-- 🔭 **Scout Drone**: flies ahead and marks ores and hostile mobs for you only, and warns you when something is behind you.
-- ⛏️ **Mining Bot**: mark an area with the Remote and it digs it out block by block, only where you may build, and delivers the drops.
-- 📦 **Carry Bot**: picks up dropped items and delivers them to a container you bind with the Remote.
-- 🔧 **Repair Bot**: mends your worn armour and hotbar items for energy.
-- ⚔️ **Combat Bot**: guards you, or its post, against hostile mobs. Fragile by design; it never attacks players when the server's bot PvP is off.
-- 🐾 **Scrapling**: a pet that hatches from a Scrap Egg incubated on a Charging Pad. It follows, perches, fetches your Fetch Ball, plays and naps. It never fights.
+![NeroCompanion robots busy with their jobs](https://raw.githubusercontent.com/Neroland/nerocompanion/main/art/gallery/nerocompanion_gallery_06_working_poses.png)
 
-Craft a companion as a Capsule and use it on a block to activate it. Sneak-use the Remote to recall it: name, chips, bond, look, energy and home all come back with it.
+## Your first hour
 
-## Modes, chips and charging
+1. Craft **Blank Companion Chips** from a copper ingot, an iron nugget and redstone. You get two.
+2. Make a **Helper Drone Capsule** with glass, a Blank Chip, two iron ingots, redstone and a feather. Use it on the ground and say hello.
+3. Press **K** to open the Companion screen, give your drone a name and pick how it behaves.
+4. Craft a **Hand Crank Charger** from iron, copper, a piston and a stick so it never runs flat.
+5. Build the **Remote** and hold use to hand out jobs. Sneak and use it to call your companions back.
 
-- 🎛️ **Modes**: Follow, Stay, Guard, Mine, Carry, Repair, Scout and Sleep, each offered only by the companions that can do it. Companions sleep (no thinking, no battery use) when you are offline, in another dimension or far away.
-- 🧩 **18 chip kinds in 30 items**: stat chips in tiers I-III (Speed, Efficiency, Range, Capacity, Armour, Vitality), capability chips (Guard Protocol, Ore Filter, Auto-Deposit, Cargo Rack, Lamp, Salvage, Silent Running, Radiation Shielding) and cosmetic chips.
-- 🔌 **Charging Pad** (takes FE from any side), **Companion Bay** (park up to four companions; they charge and stop counting toward your limit) and the **Hand Crank Charger**, which needs no power mod.
+## Even better together
 
-## Recovery and death salvage
+All of these are optional.
 
-- 🧭 **Nothing is lost for good.** The server keeps a recovery ledger of every companion. A companion that is killed, or stays unseen in an unloaded area, can be reclaimed from any Companion Bay or with `/nscomp recover` as a Capsule with its chips, bond, name and looks. Per-player and per-area limits hold across restarts, and a copied Capsule can never bring out a second companion.
-- 💀 **Death salvage.** Carry Bots, and any companion with a Salvage Chip, gather the items you dropped when you died and hold them until you talk to them. They only ever take your own drops, and other players' companions leave your drops alone while the salvage window is open.
+- **[Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace)**: flying companions move faster on light worlds, and a chip helps them cope with radiation.
+- **[NeroLogistics](https://www.curseforge.com/minecraft/mc-mods/nerologistics)**: companions can deliver straight into your storage network.
+- **[NeroEconomy](https://www.curseforge.com/minecraft/mc-mods/neroeconomy)**: buy the Courier skin in the Skin Studio.
+- **[NeroMaps](https://www.curseforge.com/minecraft/mc-mods/neromaps)**: see your companions, their battery range and a pin for any that are lost.
+- **[NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests)**: follow the Companion Log quest chapter.
 
-## Personality, bond and looks
+## Good to know
 
-Every companion has one of six traits that shape its idle behaviour and chatter. Time together, pats and finished jobs raise its bond (levels 1-4, cosmetic only). Unlock 10 skins and 10 hats and try them on in the Skin Studio with a live preview. Looks never change what a companion can do.
-
-## Plays fair on servers
-
-- 🛡️ Every block a bot breaks, container it opens, light it places and mob it attacks is checked **as its owner**: vanilla rules, spawn protection, Neroland Core gates, the server's PvP setting and, when installed, NeroColonies, NeroSecurity and NeroFactions.
-- 📊 Operators get `/nscomp budget`, `/nscomp types`, `/nscomp admin release` and caps per player and per area.
-
-## Privacy (POPIA / GDPR)
-
-NeroCompanion keeps only what ownership needs: the owner as a UUID (never a username), the companion's own chips, looks and bond, and the recovery ledger. `/nscomp export` writes everything the mod holds about you to one file. `/nscomp privacy names|chatter|push on|off` lets you hide your companions' names, turn chatter off and turn notifications off. Inactive players' data is deleted after a retention period, and Neroland Core's erasure command removes a player's companion data along with everything else.
-
-> **Telemetry notice:** NeroCompanion sends anonymous error reports (stack trace + mod/game
-> versions only — never IPs, usernames, UUIDs, or world data) to the developers via Sentry
-> (EU servers) so crashes can be fixed. On by default — opt out any time by setting `telemetryEnabled = false`
-> in `config/nerocompanion.properties`. Full details:
-> [PRIVACY.md](https://github.com/Neroland/nerocompanion/blob/main/PRIVACY.md).
-
-## Works with the Neroland mods, all optional
-
-- 🌌 **Nerospace**: flying companions fly faster on light worlds and slower on heavy ones; radiation powers a companion down unless it carries the Radiation Shielding chip.
-- 📦 **NeroLogistics**: carry and mining bots can deliver into a network drive bay.
-- 💰 **NeroEconomy**: buy shop skins in the Skin Studio; servers can charge for reclaiming a lost companion.
-- 🏘️ **NeroColonies / NeroSecurity / NeroFactions**: companions respect colony claims and secured devices, and never attack their owner's faction.
-- 📜 **NeroQuests**: the 14-quest *Companion Log* chapter.
-- 📱 **NeroLink**: see your companions in the NeroLink app, change their mode, recall, reclaim and rename them, with optional push notifications. The app never shows coordinates.
-
-Everything works on Neroland Core alone.
-
-## Requirements & compatibility
-
-- **Requires [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core) 1.17.4 or later.** Install it alongside NeroCompanion.
-- **Minecraft** 1.21.1, 1.21.4, 1.21.5, 1.21.8 (also 1.21.7), 1.21.10 (also 1.21.9), 1.21.11, 26.1.2, 26.2 and 26.3, on **NeoForge, Forge and Fabric** (Fabric also needs Fabric API).
-- Charging Pads accept energy from any FE source.
-- **Modpacks are allowed and encouraged**, on any platform, no need to ask. Use the official files and credit *NeroCompanion by Neroland* with links to this page and the [GitHub repository](https://github.com/Neroland/nerocompanion). Full terms: [LICENSE](https://github.com/Neroland/nerocompanion/blob/main/LICENSE).
+- **Minecraft 1.20 to 26.4.1** on NeoForge (1.20.2 and later), Forge (every version except 1.20.5) and Fabric.
+- **Requires [Neroland Core](https://www.curseforge.com/minecraft/mc-mods/neroland-core)**, plus Fabric API on Fabric.
+- **Multiplayer:** companions answer only to their owner. Each player can have four out at once by default, and servers can change that.
+- **See everything:** operators in creative can run `/nerocompanion gallery` with nobody else nearby.
+- **Modpacks:** allowed and encouraged, no need to ask. Use the official files and credit *NeroCompanion by Neroland* with links to this page and the [GitHub repository](https://github.com/Neroland/nerocompanion). Full terms: [LICENSE](https://github.com/Neroland/nerocompanion/blob/main/LICENSE).
 
 ## Links
 
-- 📖 **[Wiki](https://github.com/Neroland/nerocompanion/wiki)**: every companion, chip and system documented.
-- 💬 **[Discord](https://discord.gg/ArPXvYUzJG)**: chat, help and sneak peeks.
-- 🐞 **[Issues](https://github.com/Neroland/nerocompanion/issues)**: bug reports and feature requests.
-- 🗒️ **[Changelog](https://github.com/Neroland/nerocompanion/blob/main/CHANGELOG.md)**
+- 🌐 [NeroCompanion on the Neroland website](https://nerolandmc.net/mods/nerocompanion/)
+- 📖 [Wiki](https://github.com/Neroland/nerocompanion/wiki)
+- 💬 [Discord](https://discord.gg/ArPXvYUzJG)
+- 🐞 [Issues](https://github.com/Neroland/nerocompanion/issues)
+- 🗒️ [Changelog](https://github.com/Neroland/nerocompanion/blob/main/CHANGELOG.md)
+- 📱 [NeroLink app](https://nerolandmc.net/nerolink/): check on your crew, change what they are doing, rename them or call them back from your phone.
+
+## Privacy
+
+Crash reports are on by default and contain the error, version numbers, a random event ID and your list of other mods, sent to Sentry in the EU. They never contain your name, IP address, player ID or world data. To turn them off, set `telemetryEnabled=false` in `config/nerocompanion.properties`. Your server stores which companions you own, their names, home and last known place so you can recover them. It is deleted after 180 days away by default. Use `/nscomp export` for a copy or `/neroland data eraseme` to remove it. Full details: [PRIVACY.md](https://github.com/Neroland/nerocompanion/blob/main/PRIVACY.md).
 
 ---
 
