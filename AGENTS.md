@@ -14,7 +14,7 @@
   runtime verification is still pending, and nothing is tagged.
 - Mod id: **`nerocompanion`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocompanion`. Author: **Neroland**.
-- Version: **0.15.0** (`mod_version`; Core pin 1.37.2). 0.15.0 adds `demo/NeroCompanionDemoModule`, the exhibit for Core's
+- Version: **0.15.0** (`mod_version`; Core pin 1.37.3). 0.15.0 adds `demo/NeroCompanionDemoModule`, the exhibit for Core's
   Nero Mods Demo world (`>=26.3` only). Its companions are ownerless displays whose pose is saved
   (`CompanionDeployer.placeExhibit`, `CompanionEntity.markExhibit`) and its Bay holds ownerless records
   (`CompanionBayBlockEntity.parkExhibit`); neither ever enters the Recovery Ledger. After a change to a companion,
