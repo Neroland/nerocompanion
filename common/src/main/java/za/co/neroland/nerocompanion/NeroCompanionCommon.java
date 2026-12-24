@@ -106,6 +106,10 @@ public final class NeroCompanionCommon {
         // 7b. Map layers for a Neroland map consumer (Core map API): the viewer's own companions and Bays only.
         za.co.neroland.nerocompanion.map.CompanionMapLayers.register();
 
+        // 7c. The exhibit in Neroland Core's Nero Mods Demo world.
+        //? if >=26.3
+        za.co.neroland.nerocompanion.demo.NeroCompanionDemoModule.register();
+
         // 8. NeroLink module, last and isolated: a link failure must never stop the mod loading (Stage 8).
         try {
             initLink();

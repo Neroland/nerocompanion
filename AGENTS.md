@@ -14,7 +14,11 @@
   runtime verification is still pending, and nothing is tagged.
 - Mod id: **`nerocompanion`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocompanion`. Author: **Neroland**.
-- Version: **0.13.0** (untagged). Pushing `gradle.properties` to `main` publishes a release.
+- Version: **0.15.0** (`mod_version`; Core pin 1.37.2). 0.15.0 adds `demo/NeroCompanionDemoModule`, the exhibit for Core's
+  Nero Mods Demo world (`>=26.3` only). Its companions are ownerless displays whose pose is saved
+  (`CompanionDeployer.placeExhibit`, `CompanionEntity.markExhibit`) and its Bay holds ownerless records
+  (`CompanionBayBlockEntity.parkExhibit`); neither ever enters the Recovery Ledger. After a change to a companion,
+  charger or Bay, check it with `:fabric:26.4.1:captureDemo`. Pushing `gradle.properties` to `main` publishes a release.
 - Targets **MC 1.20 through 26.4.1** (`mc_versions`) on **NeoForge (1.20.2+), MinecraftForge/Forge (all but 1.20.5, which
   Forge has not released), and Fabric** → **60 cells**. **Java 17** for 1.20-1.20.4, **Java 21** for
   1.20.5-1.21.x, **Java 25** for 26.x.

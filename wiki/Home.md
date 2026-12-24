@@ -2,15 +2,16 @@
 
 Fabric supports Minecraft 1.20 through 1.20.6. Forge supports 1.20 through 1.20.4 and 1.20.6. NeoForge supports 1.20.2 through 1.20.6, with the Forge jar for legacy NeoForge 1.20.1.
 Minecraft 26.4 is supported on NeoForge, Fabric and Forge.
-Use Neroland Core 1.30.0 or newer (below 2.0) for the same Minecraft version and loader.
+Use Neroland Core 1.37.2 or newer (below 2.0) for the same Minecraft version and loader.
 
 
 Personal drones, helper bots and a scrap pet for the Neroland sci-fi Minecraft mods. Built on **Neroland Core**.
-Version `0.12.0`.
+Version `0.15.0`.
 
 ## Start here
 
 - [Getting Started](Getting-Started.md) - your first drone in ten minutes
+- [Demo World](Demo-World.md) - see every companion in a ready-made creative world
 
 ## Companions
 

@@ -83,6 +83,43 @@ public final class CompanionDeployer {
         return companion;
     }
 
+    /**
+     * Places an ownerless exhibit companion at exactly {@code at}, facing {@code yaw} and frozen in {@code pose}. As
+     * {@link #deployDisplay}, but it needs no player and it is still there after a reload.
+     *
+     * @param energyPercent the charge it starts with, 0..100
+     * @return the companion, or null when it could not be added
+     */
+    @Nullable
+    public static CompanionEntity placeExhibit(ServerLevel level, net.minecraft.world.phys.Vec3 at, float yaw,
+            net.minecraft.resources.Identifier typeId, int energyPercent,
+            za.co.neroland.nerocompanion.entity.GalleryPose pose) {
+        CompanionRecord record = exhibitRecord(level, typeId, energyPercent);
+        CompanionType type = CompanionTypes.get(level.getServer(), typeId).orElse(null);
+        EntityType<? extends CompanionEntity> entityType = ModEntities.entityType(type != null ? type.entity() : typeId)
+                .orElse(null);
+        CompanionEntity companion = entityType == null ? null
+                : entityType.create(level, EntitySpawnReason.SPAWN_ITEM_USE);
+        if (companion == null) {
+            return null;
+        }
+        companion.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+        companion.setYHeadRot(yaw);
+        companion.setYBodyRot(yaw);
+        companion.markExhibit(record, pose);
+        return level.addFreshEntity(companion) ? companion : null;
+    }
+
+    /** An ownerless record of {@code typeId} at {@code energyPercent} charge, always the same personality. */
+    public static CompanionRecord exhibitRecord(ServerLevel level, net.minecraft.resources.Identifier typeId,
+            int energyPercent) {
+        CompanionType type = CompanionTypes.get(level.getServer(), typeId).orElse(null);
+        long capacity = type != null ? type.energy().capacity() : 24_000L;
+        return CompanionRecord.fresh(typeId, CompanionRecord.NO_OWNER,
+                type != null ? type.defaultMode() : za.co.neroland.nerocompanion.entity.CompanionMode.FOLLOW,
+                capacity * energyPercent / 100L, 0L);
+    }
+
     /** The outcome of a deploy: the companion, or the reason (a lang key + argument) it was refused. */
     public record Result(@Nullable CompanionEntity companion, String reasonKey, String arg) {
         public boolean ok() {

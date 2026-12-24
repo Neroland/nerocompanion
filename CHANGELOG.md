@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-24
+
+### Added
+
+- A NeroCompanion exhibit in Neroland Core's demo world (Singleplayer, Nero Mods Demo) on Minecraft 26.3 and newer: all
+  seven companions on Charging Pads, a stand of skins and hats, a powered Companion Bay and Hand Crank Charger, and a
+  barrel stocked to deploy your own, each with a short sign.
+
+### Changed
+
+- Requires Neroland Core 1.37.2.
+- Updated NeoForge, Forge and Fabric API to their latest builds.
+- Builds against NeroEconomy 0.14.0, Nerospace 2.21.0, NeroFactions 0.13.0, NeroColonies 1.7.0, NeroLogistics 0.16.0 and
+  NeroSecurity 0.16.0.
+- Crash reports name two tags differently (mc_side and build), because Sentry reserves the old names.
+
+### Fixed
+
+- The creative inventory no longer crashes when a Forge client joins a server without NeroCompanion.
+
 ## [0.14.0] - 2026-12-20
 
 ### Added
