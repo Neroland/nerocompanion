@@ -25,6 +25,9 @@ public interface ClientBridge {
     default void onCompanionSnapshot(Payloads.CompanionSnapshot payload) {
     }
 
+    default void onSquadSnapshot(za.co.neroland.nerocompanion.network.payload.SquadPayloads.SquadSnapshot payload) {
+    }
+
     default void onBaySnapshot(Payloads.BaySnapshot payload) {
     }
 

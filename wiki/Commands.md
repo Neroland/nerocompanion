@@ -49,4 +49,5 @@ hide the server's `/nerocompanion gallery`.
 | Key | Default | What it does |
 |---|---|---|
 | Open companion screen | K | Opens the screen of your companion under the crosshair, or of the one highlighted on the HUD strip |
+| Open squads | N | Opens the [Squad screen](Squads-and-Orders.md) |
 | Show / hide companion strip | not bound | Toggles the HUD companion strip |

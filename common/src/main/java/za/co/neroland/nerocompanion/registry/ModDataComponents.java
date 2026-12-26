@@ -20,6 +20,7 @@ import za.co.neroland.nerocompanion.platform.Services;
 *///?}
 
 import za.co.neroland.nerocompanion.entity.CompanionRecord;
+import za.co.neroland.nerocompanion.squad.OrderList;
 
 /** NeroCompanion's item data components. */
 public final class ModDataComponents {
@@ -70,6 +71,15 @@ public final class ModDataComponents {
                     .networkSynchronized(ByteBufCodecs.VAR_LONG)
                     .build()));
 
+    /**
+     * {@code nerocompanion:orders} - the rules on a written Order Card. No place, companion or player.
+     */
+    public static final StackData<OrderList> ORDERS =
+            new StackData<>(COMPONENTS.register("orders", key -> DataComponentType.<OrderList>builder()
+                    .persistent(OrderList.CODEC)
+                    .networkSynchronized(ByteBufCodecs.fromCodecWithRegistries(OrderList.CODEC))
+                    .build()));
+
     public record StackData<T>(RegistryEntry<DataComponentType<T>> entry) {
         public @Nullable T get(ItemStack stack) {
             return stack.get(entry.get());
@@ -94,6 +104,7 @@ public final class ModDataComponents {
     public static final StackData<net.minecraft.resources.Identifier> BLUEPRINT =
             new StackData<>("nerocompanion:blueprint", net.minecraft.resources.Identifier.CODEC);
     public static final StackData<Long> TICKET = new StackData<>("nerocompanion:ticket", Codec.LONG);
+    public static final StackData<OrderList> ORDERS = new StackData<>("nerocompanion:orders", OrderList.CODEC);
 
     public record StackData<T>(String key, Codec<T> codec) {
         public @Nullable T get(ItemStack stack) {

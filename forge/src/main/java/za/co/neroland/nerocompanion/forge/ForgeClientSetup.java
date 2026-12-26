@@ -29,6 +29,7 @@ import za.co.neroland.nerocompanion.client.render.ChargingPadRenderer;
 import za.co.neroland.nerocompanion.client.render.CompanionBayRenderer;
 import za.co.neroland.nerocompanion.client.screen.CompanionBayScreen;
 import za.co.neroland.nerocompanion.client.screen.CompanionScreen;
+import za.co.neroland.nerocompanion.client.screen.SquadScreen;
 import za.co.neroland.nerocompanion.registry.ModBlockEntities;
 import za.co.neroland.nerocompanion.registry.ModMenuTypes;
 
@@ -48,6 +49,7 @@ public final class ForgeClientSetup {
         //? if >=26.4 {
         ForgeClientRegistries.screen(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
         ForgeClientRegistries.screen(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
+        ForgeClientRegistries.screen(ModMenuTypes.SQUADS.get(), SquadScreen::new);
         // 26.4: no RegisterRenderers event; the renderers go into the client registries here.
         ClientEntityRenderers.registerAll(new ClientEntityRenderers.Sink() {
             @Override
@@ -62,6 +64,7 @@ public final class ForgeClientSetup {
         //?} else {
         /*MenuScreens.register(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
         MenuScreens.register(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
+        MenuScreens.register(ModMenuTypes.SQUADS.get(), SquadScreen::new);
         *///?}
     }
 

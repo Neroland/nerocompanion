@@ -97,7 +97,7 @@ public class PetNapGoal extends Goal {
         if (owner.isSleeping()) {
             return true;
         }
-        return this.pet.mode() == CompanionMode.STAY
+        return this.pet.activeMode() == CompanionMode.STAY
                 && this.pet.stayAnchor().distanceToSqr(at.centre()) <= STAY_NEAR_SPOT * STAY_NEAR_SPOT;
     }
 

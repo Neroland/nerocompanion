@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "nerocompanion:block/squad_beacon"
+    },
+    "active=true": {
+      "model": "nerocompanion:block/squad_beacon_active"
+    }
+  }
+}

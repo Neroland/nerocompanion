@@ -3,6 +3,7 @@
   "values": [
     "nerocompanion:charging_pad",
     "nerocompanion:companion_bay",
-    "nerocompanion:hand_crank_charger"
+    "nerocompanion:hand_crank_charger",
+    "nerocompanion:squad_beacon"
   ]
 }

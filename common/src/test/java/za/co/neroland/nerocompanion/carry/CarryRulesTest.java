@@ -31,4 +31,14 @@ class CarryRulesTest {
         assertFalse(CarryRules.mayPickUp(27, 27));
         assertFalse(CarryRules.mayPickUp(0, 0));
     }
+
+    @Test
+    void aMatesLoadIsFetchedFromHalfFull() {
+        assertFalse(CarryRules.wantsHandOver(0, 9), "nothing to fetch");
+        assertFalse(CarryRules.wantsHandOver(4, 9));
+        assertTrue(CarryRules.wantsHandOver(5, 9));
+        assertTrue(CarryRules.wantsHandOver(9, 18), "exactly half");
+        assertTrue(CarryRules.wantsHandOver(9, 9));
+        assertFalse(CarryRules.wantsHandOver(0, 0), "a companion without cargo slots");
+    }
 }

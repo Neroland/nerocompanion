@@ -10,6 +10,7 @@ import za.co.neroland.nerolandcore.registry.RegistrationProvider.RegistryEntry;
 import za.co.neroland.nerocompanion.NeroCompanionCommon;
 import za.co.neroland.nerocompanion.menu.BayMenu;
 import za.co.neroland.nerocompanion.menu.CompanionMenu;
+import za.co.neroland.nerocompanion.menu.SquadMenu;
 import za.co.neroland.nerocompanion.platform.Services;
 
 /** Menu types (no slots; the screens draw from owner-only snapshots). */
@@ -22,6 +23,9 @@ public final class ModMenuTypes {
             key -> new MenuType<>(CompanionMenu::new, FeatureFlags.VANILLA_SET));
     public static final RegistryEntry<MenuType<BayMenu>> BAY = TYPES.register("companion_bay",
             key -> new MenuType<>(BayMenu::new, FeatureFlags.VANILLA_SET));
+
+    public static final RegistryEntry<MenuType<SquadMenu>> SQUADS = TYPES.register("squads",
+            key -> new MenuType<>(SquadMenu::new, FeatureFlags.VANILLA_SET));
 
     private ModMenuTypes() {
     }

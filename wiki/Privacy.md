@@ -9,6 +9,8 @@ have it deleted. The full policy is in
 - Which companions are yours (by your player id), their state (out, in a Capsule, parked, lost) and their last-known
   position, home Pad or Bay and bound container.
 - Death salvage a companion holds for you, Scrap Eggs you are incubating, and your three privacy settings.
+- Your [squads](Squads-and-Orders.md): a callsign and colour from a fixed list, which companions are in them and their
+  orders. An Order Card holds orders only, never who wrote them.
 - The names you give your companions. Bond, traits and chatter contain no player data.
 
 Nothing is written to logs about you, and app notifications and alerts never contain a position.

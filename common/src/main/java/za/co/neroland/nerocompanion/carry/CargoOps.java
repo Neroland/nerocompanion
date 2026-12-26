@@ -25,6 +25,7 @@ import za.co.neroland.nerocompanion.entity.CompanionEntity;
 import za.co.neroland.nerocompanion.entity.CompanionMode;
 import za.co.neroland.nerocompanion.entity.HomePos;
 import za.co.neroland.nerocompanion.entity.types.CarryBotEntity;
+import za.co.neroland.nerocompanion.squad.Squads;
 
 /**
  * Server-side cargo moves shared by the mining and carry bots: into a container (only after
@@ -213,7 +214,8 @@ public final class CargoOps {
                 bot.getBoundingBox().inflate(range), candidate -> candidate != bot && candidate.isAlive()
                         && !candidate.isInert() && bot.ownerId().equals(candidate.ownerId())
                         && candidate.effectiveMode() == CompanionMode.CARRY)) {
-            double distance = carry.distanceToSqr(bot);
+            // A Carry Bot of the same squad comes before any other.
+            double distance = carry.distanceToSqr(bot) + (Squads.mates(bot, carry) ? 0.0D : 1.0E6D);
             if (distance < bestDistance && hasFreeSlot(carry.cargo())) {
                 best = carry;
                 bestDistance = distance;

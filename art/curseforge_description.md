@@ -10,6 +10,7 @@ NeroCompanion is a Minecraft robot companions and pets mod. Every companion does
 
 - 🤖 **Seven companions, seven jobs.** Helper Drone, Scout Drone, Mining Bot, Carry Bot, Repair Bot, Combat Bot, and Scrapling, a pet you hatch from a Scrap Egg.
 - ⛏️ **Hand over the boring work.** Mark two corners with the Remote and let your Mining Bot dig while a Carry Bot hauls the goods.
+- 📋 **Squads with orders.** Group your robots, give them a short list of orders like "cargo full: unload", and press Go. The Carry Bot even collects what the Mining Bot digs up.
 - 💛 **They become yours.** Each one is born with one of six personalities, from Grumpy to Show-off, and your bond grows as you play together. Go on, pat it.
 - 🎩 **Dress them up.** Unlock skins such as Graphite, Hazard and Mossback, and give your robot one of ten hats.
 - 🧩 **Upgrade with chips.** Add speed, battery and other boosts, or teach a companion a new trick.

@@ -195,7 +195,7 @@ public final class Incubators {
         RegionKey region = RegionKey.ofBlock(level.dimension().identifier().toString(), pos.getX(), pos.getZ());
         Decision caps = CapPolicy.canDeploy(za.co.neroland.nerocompanion.recovery.Recovery.caps(level.getServer()),
                 owner.getUUID(),
-                record.companionId(), region, NeroCompanionConfig.limits());
+                record.companionId(), region, za.co.neroland.nerocompanion.squad.beacon.SquadBeacons.limitsAt(level, pos));
         if (caps.denied()) {
             if (TOLD.add(at)) {
                 owner.sendSystemMessage(Component.translatable("message.nerocompanion.scrap_egg.waiting"), true);

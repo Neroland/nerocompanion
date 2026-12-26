@@ -29,6 +29,7 @@ import za.co.neroland.nerocompanion.recovery.LedgerEntry;
 import za.co.neroland.nerocompanion.salvage.Salvage;
 import za.co.neroland.nerocompanion.salvage.SalvageHold;
 import za.co.neroland.nerocompanion.scheduler.CompanionIndex;
+import za.co.neroland.nerocompanion.squad.SquadLedger;
 
 /**
  * NeroCompanion's one {@code PlayerDataErasure} registration. A request for a player:
@@ -151,6 +152,27 @@ public final class CompanionErasure {
                 if (server != null) {
                     SavedDataRecovery.backupNow(server.overworld(), IncubatorStore.TYPE, IncubatorStore.get(server),
                             IncubatorStore.RECOVERY_NAME);
+                }
+            }
+        });
+        STORES.add(new Store() {
+            @Override
+            public String name() {
+                return "squads";
+            }
+
+            @Override
+            public void erase(@Nullable MinecraftServer server, UUID player) {
+                if (server != null) {
+                    SquadLedger.book(server).forgetOwner(player);
+                }
+            }
+
+            @Override
+            public void backup(@Nullable MinecraftServer server) {
+                if (server != null) {
+                    SavedDataRecovery.backupNow(server.overworld(), SquadLedger.TYPE, SquadLedger.get(server),
+                            SquadLedger.RECOVERY_NAME);
                 }
             }
         });

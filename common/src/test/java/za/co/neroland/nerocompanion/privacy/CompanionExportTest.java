@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,6 +33,13 @@ import za.co.neroland.nerocompanion.incubation.Incubation;
 import za.co.neroland.nerocompanion.incubation.IncubatorStore;
 import za.co.neroland.nerocompanion.recovery.RecoveryBook;
 import za.co.neroland.nerocompanion.salvage.HoldBook;
+import za.co.neroland.nerocompanion.squad.OrderAct;
+import za.co.neroland.nerocompanion.squad.OrderList;
+import za.co.neroland.nerocompanion.squad.OrderRule;
+import za.co.neroland.nerocompanion.squad.OrderWhen;
+import za.co.neroland.nerocompanion.squad.Squad;
+import za.co.neroland.nerocompanion.squad.SquadBook;
+import za.co.neroland.nerocompanion.squad.SquadState;
 
 /**
  * {@code /nscomp export}: two players with the same kinds of data; the subject's file holds everything of theirs (with
@@ -52,6 +60,7 @@ class CompanionExportTest {
     private final HoldBook<String> hold = new HoldBook<>();
     private final IncubatorStore incubators = new IncubatorStore();
     private final PrivacyPrefs prefs = new PrivacyPrefs();
+    private final SquadBook squads = new SquadBook(Map.of());
 
     private static CompanionRecord record(UUID owner, String name, HomePos home) {
         return new CompanionRecord(CompanionRecord.SCHEMA, UUID.randomUUID(), owner,
@@ -70,12 +79,17 @@ class CompanionExportTest {
         hold.add(player, UUID.randomUUID(), "item-of-" + name, 0L, 100L, NOW);
         incubators.put(new HomePos(OVERWORLD, new BlockPos(base + 5, 60, base + 6)), new Incubation(player, 3000));
         prefs.set(player, PrivacyPrefs.Setting.NAMES, true, NOW);
+        Squad squad = squads.create(player, 3).orElseThrow();
+        squads.assign(player, squad.id(), live.companionId());
+        squads.update(player, squad.id(), s -> s.withState(SquadState.GO).withOrders(new OrderList(List.of(
+                new OrderRule(OrderWhen.BATTERY_BELOW, 30, OrderAct.GO_HOME),
+                new OrderRule(OrderWhen.ALWAYS, 0, OrderAct.CARRY)))));
         return live;
     }
 
     private JsonObject export(UUID subject) {
         CompanionExport.Sources sources = new CompanionExport.Sources(ledger, vault, hold, incubators,
-                List.of(new CreaturePets.Pet(UUID.randomUUID(), "nerocreatures:glimmer", "follow", 2)), prefs);
+                List.of(new CreaturePets.Pet(UUID.randomUUID(), "nerocreatures:glimmer", "follow", 2)), prefs, squads);
         return CompanionExport.build(subject, sources, new CompanionExport.Settings(true, 180, 30),
                 item -> new JsonPrimitive(String.valueOf(item)), NOW);
     }
@@ -98,6 +112,16 @@ class CompanionExportTest {
         assertTrue(text.contains("item-of-Rusty"), "the salvage hold");
         assertTrue(text.contains("1234503"), "the subject's own last-known position");
 
+        assertEquals(1, document.getAsJsonArray("squads").size(), "the subject's squad only");
+        JsonObject squad = document.getAsJsonArray("squads").get(0).getAsJsonObject();
+        assertEquals("orion", squad.get("callsign").getAsString());
+        assertEquals("cyan", squad.get("colour").getAsString());
+        assertEquals("go", squad.get("state").getAsString());
+        assertEquals(mine.companionId().toString(), squad.getAsJsonArray("companions").get(0).getAsString());
+        assertEquals(1, squad.getAsJsonArray("companions").size());
+        assertEquals("battery_below 30 -> go_home", squad.getAsJsonArray("orders").get(0).getAsString());
+        assertEquals("always -> carry", squad.getAsJsonArray("orders").get(1).getAsString());
+
         assertFalse(text.contains(bob.toString()), "no other player's UUID");
         assertFalse(text.contains(theirs.companionId().toString()), "no other player's companion");
         assertFalse(text.contains("Bolt"), "no other player's companion name");
@@ -112,6 +136,10 @@ class CompanionExportTest {
         JsonObject document = export(alice);
         assertEquals(0, document.getAsJsonArray("companions").size());
         assertTrue(document.get("salvage_hold").isJsonNull());
+        assertEquals(0, document.getAsJsonArray("squads").size());
+        CompanionExport.Sources none = new CompanionExport.Sources(null, null, null, null, List.of(), null, null);
+        assertEquals(0, CompanionExport.build(alice, none, new CompanionExport.Settings(true, 180, 30),
+                item -> new JsonPrimitive(String.valueOf(item)), NOW).getAsJsonArray("squads").size(), "no store");
         assertFalse(CompanionExport.toJson(document).contains(bob.toString()));
     }
 

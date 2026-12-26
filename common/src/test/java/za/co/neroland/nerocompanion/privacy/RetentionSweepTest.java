@@ -26,6 +26,7 @@ import za.co.neroland.nerocompanion.incubation.Incubation;
 import za.co.neroland.nerocompanion.incubation.IncubatorStore;
 import za.co.neroland.nerocompanion.recovery.RecoveryBook;
 import za.co.neroland.nerocompanion.salvage.HoldBook;
+import za.co.neroland.nerocompanion.squad.SquadBook;
 
 /**
  * The retention sweep over the real store objects: an owner inactive for {@code privacy.ledgerRetentionDays} loses
@@ -48,6 +49,7 @@ class RetentionSweepTest {
     private final HoldBook<String> hold = new HoldBook<>();
     private final IncubatorStore incubators = new IncubatorStore();
     private final PrivacyPrefs prefs = new PrivacyPrefs();
+    private final SquadBook squads = new SquadBook(java.util.Map.of());
     private final List<String> backups = new ArrayList<>();
     private int eggs;
     private boolean vaultBroken;
@@ -65,6 +67,7 @@ class RetentionSweepTest {
         vault.store(record(player));
         hold.add(player, UUID.randomUUID(), "pickaxe", 0L, 100L, NOW);
         incubators.put(new HomePos(HOME.dimension(), new BlockPos(++eggs, 64, 0)), new Incubation(player, 100));
+        squads.create(player, 3);
     }
 
     private RetentionSweep.Store store(String name, java.util.function.Supplier<Set<UUID>> owners,
@@ -102,7 +105,8 @@ class RetentionSweepTest {
                     vault.forgetOwner(owner);
                 }),
                 store("salvage_hold", hold::owners, hold::forgetOwner),
-                store("incubators", incubators::owners, incubators::forgetOwner));
+                store("incubators", incubators::owners, incubators::forgetOwner),
+                store("squads", () -> Set.copyOf(squads.owners()), squads::forgetOwner));
     }
 
     private RetentionSweep.Activity activity() {
@@ -111,7 +115,8 @@ class RetentionSweepTest {
 
     private boolean holdsAnything(UUID player) {
         return ledger.holdsFor(player) || vault.holdsFor(player) || hold.holdsFor(player)
-                || !incubators.placedBy(player).isEmpty() || prefs.holdsFor(player);
+                || !incubators.placedBy(player).isEmpty() || prefs.holdsFor(player)
+                || !squads.of(player).isEmpty();
     }
 
     @Test
@@ -131,11 +136,11 @@ class RetentionSweepTest {
         assertEquals(1, result.purged());
         assertFalse(holdsAnything(gone), "the inactive owner is gone from every store, settings included");
         assertTrue(ledger.holdsFor(active) && vault.holdsFor(active) && hold.holdsFor(active)
-                && !incubators.placedBy(active).isEmpty());
-        assertTrue(ledger.holdsFor(online) && vault.holdsFor(online));
+                && !incubators.placedBy(active).isEmpty() && !squads.of(active).isEmpty());
+        assertTrue(ledger.holdsFor(online) && vault.holdsFor(online) && !squads.of(online).isEmpty());
         assertEquals(Optional.of(NOW), prefs.lastSeen(online), "an online owner is stamped as seen");
         assertTrue(backups.containsAll(List.of("recovery_ledger", "capsule_vault", "salvage_hold", "incubators",
-                "privacy")), "every changed store refreshed its backup: " + backups);
+                "squads", "privacy")), "every changed store refreshed its backup: " + backups);
         assertTrue(ledger.tombstones().isEmpty(), "retention writes no tombstones");
     }
 

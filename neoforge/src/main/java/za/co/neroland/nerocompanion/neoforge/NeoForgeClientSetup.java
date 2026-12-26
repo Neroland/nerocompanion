@@ -31,6 +31,7 @@ import za.co.neroland.nerocompanion.client.render.ChargingPadRenderer;
 import za.co.neroland.nerocompanion.client.render.CompanionBayRenderer;
 import za.co.neroland.nerocompanion.client.screen.CompanionBayScreen;
 import za.co.neroland.nerocompanion.client.screen.CompanionScreen;
+import za.co.neroland.nerocompanion.client.screen.SquadScreen;
 import za.co.neroland.nerocompanion.registry.ModBlockEntities;
 import za.co.neroland.nerocompanion.registry.ModMenuTypes;
 
@@ -55,12 +56,14 @@ public final class NeoForgeClientSetup {
         /*modEventBus.addListener((RegisterMenuScreensEvent event) -> {
             event.register(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
             event.register(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
+            event.register(ModMenuTypes.SQUADS.get(), SquadScreen::new);
         });
         *///?} else {
         /*// NeoForge 20.2 / 20.3 have no RegisterMenuScreensEvent: screens go through vanilla MenuScreens in client setup.
         modEventBus.addListener((net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) -> event.enqueueWork(() -> {
             net.minecraft.client.gui.screens.MenuScreens.register(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
             net.minecraft.client.gui.screens.MenuScreens.register(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(ModMenuTypes.SQUADS.get(), SquadScreen::new);
         }));
         *///?}
         //? if >=26.4 {
@@ -117,6 +120,7 @@ public final class NeoForgeClientSetup {
         event.register(net.minecraft.client.core.registries.ClientRegistries.MENU_SCREEN, helper -> {
             menuScreen(helper, ModMenuTypes.COMPANION.get(), CompanionScreen::new);
             menuScreen(helper, ModMenuTypes.BAY.get(), CompanionBayScreen::new);
+            menuScreen(helper, ModMenuTypes.SQUADS.get(), SquadScreen::new);
         });
         // The Capsule and Scrap Egg select properties (skipped if client init could already register them).
         event.register(net.minecraft.client.core.registries.ClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, helper ->

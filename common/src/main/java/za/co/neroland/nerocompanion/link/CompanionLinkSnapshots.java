@@ -26,6 +26,8 @@ import za.co.neroland.nerocompanion.entity.CompanionRecord;
 import za.co.neroland.nerocompanion.entity.HomePos;
 import za.co.neroland.nerocompanion.recovery.LedgerEntry;
 import za.co.neroland.nerocompanion.recovery.LedgerEntry.State;
+import za.co.neroland.nerocompanion.squad.OrderRule;
+import za.co.neroland.nerocompanion.squad.Squad;
 
 /**
  * The read half of the link module (decision 013): sections {@code roster}, {@code salvage} and {@code bay}, every
@@ -73,6 +75,7 @@ public final class CompanionLinkSnapshots implements LinkSnapshotProvider {
                     params == null ? null : params.get(CompanionLinkModule.PARAM_COMPANION));
             case CompanionLinkModule.SECTION_SALVAGE -> salvage(world, playerId);
             case CompanionLinkModule.SECTION_BAY -> bay(world, playerId);
+            case CompanionLinkModule.SECTION_SQUADS -> squads(world, playerId);
             default -> new JsonObject();
         };
     }
@@ -204,6 +207,44 @@ public final class CompanionLinkSnapshots implements LinkSnapshotProvider {
     // =================================================================================================
 
     /** The Bays the requester's companions are parked in or call home, numbered 1..n; no positions. */
+    /**
+     * The requester's squads: fixed callsign, colour and state ids, companion ids that the roster also gives them, and
+     * the rules as ids. Nothing here was typed by a player and nothing says where anyone is.
+     */
+    static JsonObject squads(CompanionLinkView world, UUID owner) {
+        JsonObject out = new JsonObject();
+        JsonArray rows = new JsonArray();
+        out.addProperty("asOf", world == null ? System.currentTimeMillis() : world.nowMillis());
+        out.add("squads", rows);
+        if (world == null) {
+            return out;
+        }
+        List<UUID> owned = own(world, owner).stream().map(LedgerEntry::companionId).toList();
+        for (Squad squad : world.squads(owner)) {
+            JsonObject row = new JsonObject();
+            row.addProperty("id", squad.id());
+            row.addProperty("callsign", squad.callsign().id());
+            row.addProperty("colour", squad.colour().id());
+            row.addProperty("state", squad.state().id());
+            JsonArray members = new JsonArray();
+            squad.members().stream().filter(owned::contains).forEach(id -> members.add(id.toString()));
+            row.add("companions", members);
+            JsonArray orders = new JsonArray();
+            for (OrderRule rule : squad.orders().rules()) {
+                JsonObject order = new JsonObject();
+                order.addProperty("when", rule.when().id());
+                if (rule.when().hasValue()) {
+                    order.addProperty("value", rule.value());
+                }
+                order.addProperty("do", rule.act().id());
+                orders.add(order);
+            }
+            row.add("orders", orders);
+            rows.add(row);
+        }
+        return out;
+    }
+
     static JsonObject bay(CompanionLinkView world, UUID owner) {
         JsonObject out = new JsonObject();
         JsonArray bays = new JsonArray();

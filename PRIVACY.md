@@ -66,8 +66,12 @@ reports, and none of it leaves the server unless the server's operator hands you
 | **Capsule vault** - the home position and job settings of each companion you put in a Capsule | `nerocompanion/capsule_vault` | so a Capsule never carries your player id or a position, but your companion still comes back to the right home |
 | **Salvage hold** - the items your companions picked up after you died | `nerocompanion/salvage_hold` | so you get your things back |
 | **Incubators** - who placed each incubating Scrap Egg, and where | `nerocompanion/incubators` | so the hatchling belongs to you |
+| **Squads** - your squads: a callsign and colour from a fixed list, whether each one goes, holds or stands down, which of your companions are in it and its orders | `nerocompanion/squads` | so your companions keep their squad and orders |
 | **Privacy settings and last seen** - your three opt-outs below, and when you were last on the server | `nerocompanion/privacy` | to respect your choices, and to delete your data when you stop playing |
 | **NeroCreatures pets** (only with NeroCreatures installed) - which of your pets your companions look after | memory only, gone on restart | companion-pet interactions |
+
+A squad has no text of your own in it. An Order Card holds a list of orders and nothing about who wrote it. What a squad
+mate is doing at the moment is memory only and never stored.
 
 Companion **names** are written by players. They are filtered by the server's chat filter, capped at 24 characters
 and shown to other players only as a nameplate (and you can turn that off). Your companion milestones and skin
@@ -137,7 +141,7 @@ with `privacy.allowNames = false`.
 
 ### What erasure does
 
-One erasure request removes everything listed above: the ledger, Capsule vault, salvage hold, incubator entries,
+One erasure request removes everything listed above: the ledger, Capsule vault, salvage hold, incubator entries, squads,
 your privacy settings, your export file, and the backup copies of each store. Your companions that are out in a
 loaded part of the world, and those parked in loaded Bays, become **ownerless Capsules**: their name is cleared, their
 bond is reset and their home and job settings are dropped; chips, looks and charge stay, because they belong to the

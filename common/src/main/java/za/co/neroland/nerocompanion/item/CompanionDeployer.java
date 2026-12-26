@@ -21,8 +21,10 @@ import za.co.neroland.nerocompanion.platform.Services;
 import za.co.neroland.nerocompanion.recovery.Recovery;
 import za.co.neroland.nerocompanion.registry.ModEntities;
 import za.co.neroland.nerocompanion.scheduler.CapPolicy;
+import za.co.neroland.nerocompanion.scheduler.CompanionLimits;
 import za.co.neroland.nerocompanion.scheduler.CompanionIndex;
 import za.co.neroland.nerocompanion.scheduler.RegionKey;
+import za.co.neroland.nerocompanion.squad.beacon.SquadBeacons;
 
 /**
  * The one deploy path (Capsule, spawn egg, debug spawn): the deployer becomes the owner, the caps and the
@@ -173,14 +175,16 @@ public final class CompanionDeployer {
         }
         if (!bypassCaps) {
             RegionKey region = RegionKey.ofBlock(level.dimension().identifier().toString(), pos.getX(), pos.getZ());
+            // A Squad Beacon in range raises the limit per player.
+            CompanionLimits limits = SquadBeacons.limitsAt(level, pos);
             Decision caps = CapPolicy.canDeploy(Recovery.caps(level.getServer()), owner.getUUID(),
-                    record.companionId(), region, NeroCompanionConfig.limits());
+                    record.companionId(), region, limits);
             if (caps.denied()) {
                 owner.sendSystemMessage(Component.translatable("message.nerocompanion.deploy_refused",
                         Component.translatable(caps.reasonKey())), true);
                 return switch (caps.reasonKey()) {
                     case "authority.nerocompanion.player_cap" -> new Result(null, "gui.nerocompanion.reason.cap",
-                            String.valueOf(NeroCompanionConfig.limits().maxCompanionsPerPlayer()));
+                            String.valueOf(limits.maxCompanionsPerPlayer()));
                     case "authority.nerocompanion.region_cap" -> new Result(null,
                             "gui.nerocompanion.reason.region_full", "");
                     default -> new Result(null, caps.reasonKey(), "");

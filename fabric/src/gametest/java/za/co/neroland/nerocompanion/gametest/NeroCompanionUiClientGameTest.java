@@ -33,6 +33,7 @@ import za.co.neroland.nerocompanion.client.screen.CompanionScreen;
 import za.co.neroland.nerocompanion.client.screen.RadialLayout;
 import za.co.neroland.nerocompanion.client.screen.RemoteRadialScreen;
 import za.co.neroland.nerocompanion.client.screen.SkinStudioScreen;
+import za.co.neroland.nerocompanion.client.screen.SquadScreen;
 import za.co.neroland.nerocompanion.entity.CompanionEntity;
 import za.co.neroland.nerocompanion.network.payload.Payloads;
 
@@ -77,6 +78,7 @@ public class NeroCompanionUiClientGameTest implements FabricClientGameTest {
             this.section("chips", () -> this.chips(ctx, in, server));
             this.section("bay", () -> this.bay(ctx, in, server));
             this.section("recall via radial", () -> this.recall(ctx, in));
+            this.section("squads", () -> this.squads(ctx, in, server));
             this.section("gallery", () -> this.gallery(ctx, in, server));
         } finally {
             this.writeReport();
@@ -508,6 +510,96 @@ public class NeroCompanionUiClientGameTest implements FabricClientGameTest {
             this.escapeAll(ctx, in);
             this.log("recall", "after key 0: loaded companions=" + this.serverCompanionCount(ctx));
         }
+    }
+
+    private void squads(ClientGameTestContext ctx, TestInput in, TestServerContext server) {
+        this.escapeAll(ctx, in);
+        String[] types = {"mining_bot", "carry_bot"};
+        for (int i = 0; i < types.length; i++) {
+            server.runCommand("item replace entity @a hotbar.3 with nerocompanion:capsule[nerocompanion:blueprint="
+                    + "\"nerocompanion:" + types[i] + "\"]");
+            ctx.waitTicks(4);
+            in.pressKey(o -> o.keyHotbarSlots[3]);
+            BlockPos feet = ctx.computeOnClient(mc -> mc.player.blockPosition());
+            in.lookAt(feet.offset(i * 2 - 1, -1, -3));
+            ctx.waitTicks(2);
+            in.pressKey(o -> o.keyUse);
+            ctx.waitTicks(50);
+        }
+        server.runCommand("item replace entity @a hotbar.3 with nerocompanion:order_card");
+        server.runCommand("execute at @p run setblock ~3 ~ ~-3 nerocompanion:squad_beacon");
+        int out = this.serverCompanionCount(ctx);
+        in.pressKey(InputConstants.KEY_N);
+        boolean open = this.awaitScreen(ctx, SquadScreen.class, 40);
+        this.check("squads.open_by_N", open, "screen=" + this.screenName(ctx) + " companions=" + out);
+        if (!open) {
+            return;
+        }
+        ctx.waitTicks(5);
+        this.shot(ctx, "squads_empty");
+        this.squadClick(ctx, in, 50, 36);
+        this.check("squads.create", this.squadCount(ctx) == 1, "squads=" + this.squadCount(ctx));
+        // Every companion the player owns, put away or not.
+        int own = ctx.computeOnClient(mc -> ClientState.squads().companions().size());
+        for (int i = 0; i < own; i++) {
+            this.squadClick(ctx, in, 115, 86 + 22 * i);
+        }
+        int members = ctx.computeOnClient(mc -> ClientState.squads().squads().get(0).members().size());
+        this.check("squads.add_members", members == own, "members=" + members + " of " + own);
+        // Rule 1: battery low, go home. Rule 2: cargo full, unload. Rule 3: always follow.
+        this.squadRule(ctx, in, 0, 1, 2);
+        this.squadRule(ctx, in, 1, 2, 6);
+        this.squadRule(ctx, in, 2, 0, 0);
+        String rules = ctx.computeOnClient(mc -> ClientState.squads().squads().get(0).orders().rules().stream()
+                .map(r -> r.when().id() + ">" + r.act().id()).toList().toString());
+        this.check("squads.rules", "[battery_below>go_home, cargo_full>unload, always>follow]".equals(rules), rules);
+        this.squadClick(ctx, in, 120, 53);
+        this.check("squads.go", "go".equals(this.squadState(ctx)), "state=" + this.squadState(ctx));
+        ctx.waitTicks(40);
+        this.shot(ctx, "squads_go");
+        this.check("squads.go_runs_rules", "FOLLOW".equals(this.hudMode(ctx)), "doing=" + this.hudMode(ctx));
+        this.squadClick(ctx, in, 198, 197);
+        this.shot(ctx, "squads_card_copied");
+        // The card gives the same orders back after they are gone.
+        for (int i = 0; i < 3; i++) {
+            this.squadClick(ctx, in, 132 + 156, 82);
+        }
+        int left = ctx.computeOnClient(mc -> ClientState.squads().squads().get(0).orders().size());
+        this.squadClick(ctx, in, 266, 197);
+        int back = ctx.computeOnClient(mc -> ClientState.squads().squads().get(0).orders().size());
+        this.check("squads.card_round_trip", left == 0 && back == 3, "rules " + left + " -> " + back);
+        this.squadClick(ctx, in, 160, 53);
+        ctx.waitTicks(30);
+        this.check("squads.hold", "hold".equals(this.squadState(ctx)) && "STAY".equals(this.hudMode(ctx)),
+                "state=" + this.squadState(ctx) + " doing=" + this.hudMode(ctx));
+        this.escapeAll(ctx, in);
+        BlockPos at = ctx.computeOnClient(mc -> mc.player.blockPosition());
+        in.lookAt(at.offset(1, 0, -3));
+        ctx.waitTicks(10);
+        this.shot(ctx, "squads_world_hud");
+    }
+
+    private void squadRule(ClientGameTestContext ctx, TestInput in, int row, int whens, int acts) {
+        this.squadClick(ctx, in, 148, 197);
+        for (int i = 0; i < whens; i++) {
+            this.squadClick(ctx, in, 160, 82 + 14 * row);
+        }
+        for (int i = 0; i < acts; i++) {
+            this.squadClick(ctx, in, 240, 82 + 14 * row);
+        }
+    }
+
+    private void squadClick(ClientGameTestContext ctx, TestInput in, int x, int y) {
+        this.clickPanel(ctx, in, 304, 222, x, y);
+        ctx.waitTicks(8);
+    }
+
+    private int squadCount(ClientGameTestContext ctx) {
+        return ctx.computeOnClient(mc -> ClientState.squads() == null ? -1 : ClientState.squads().squads().size());
+    }
+
+    private String squadState(ClientGameTestContext ctx) {
+        return ctx.computeOnClient(mc -> ClientState.squads().squads().get(0).state().id());
     }
 
     private void gallery(ClientGameTestContext ctx, TestInput in, TestServerContext server) {

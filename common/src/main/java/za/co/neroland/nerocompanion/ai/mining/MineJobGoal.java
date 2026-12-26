@@ -341,9 +341,7 @@ public class MineJobGoal extends Goal {
         if (owner == null) {
             return;
         }
-        if (this.companion.mode() == CompanionMode.MINE) {
-            this.companion.trySetMode(CompanionMode.FOLLOW, owner, false);
-        }
+        this.companion.workEnded();
         if (climbOut && owner.level() == this.companion.level()) {
             boolean noPath = this.companion.getNavigation().createPath(owner, 0) == null;
             boolean below = this.companion.getY() < owner.getY() - 2.0D && this.companion.distanceTo(owner) > 8.0F;

@@ -124,6 +124,7 @@ public final class NeroCompanionCommon {
         CompanionIndex.serverStopped();
         ChipRules.serverStopped();
         HudBoard.serverStopped();
+        za.co.neroland.nerocompanion.squad.beacon.SquadBeacons.serverStopped();
         FetchTargets.serverStopped();
         HandCrankChargerBlock.serverStopped();
         ServerActions.serverStopped();

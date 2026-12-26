@@ -69,6 +69,11 @@ public final class ServerActions {
         return server != null && LIMITER.allow(player.getUUID(), type, server.getTickCount());
     }
 
+    /** One Squad screen edit for {@code player}, against the shared limiter. */
+    static boolean admitSquad(ServerPlayer player) {
+        return admit(player, "squad_edit");
+    }
+
     /** NeroLink: one action for {@code player} against the shared limiter's per-minute link bucket. */
     public static boolean admitLink(MinecraftServer server, UUID player) {
         return server != null && player != null && LIMITER.allowLink(player, server.getTickCount());

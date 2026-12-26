@@ -22,6 +22,9 @@ public final class ClientState {
     @Nullable
     private static Payloads.BaySnapshot bay;
     private static int bayVersion;
+    @Nullable
+    private static za.co.neroland.nerocompanion.network.payload.SquadPayloads.SquadSnapshot squads;
+    private static int squadsVersion;
     private static boolean hudHidden;
 
     private ClientState() {
@@ -32,6 +35,8 @@ public final class ClientState {
         highlighted = 0;
         companion = null;
         bay = null;
+        squads = null;
+        squadsVersion++;
         companionVersion++;
         bayVersion++;
         za.co.neroland.nerocompanion.client.look.ClientLooks.clear();
@@ -110,6 +115,21 @@ public final class ClientState {
     @Nullable
     public static Payloads.BaySnapshot bay() {
         return bay;
+    }
+
+    /** The open Squad screen's snapshot. */
+    @Nullable
+    public static za.co.neroland.nerocompanion.network.payload.SquadPayloads.SquadSnapshot squads() {
+        return squads;
+    }
+
+    public static int squadsVersion() {
+        return squadsVersion;
+    }
+
+    static void setSquads(za.co.neroland.nerocompanion.network.payload.SquadPayloads.SquadSnapshot snapshot) {
+        squads = snapshot;
+        squadsVersion++;
     }
 
     public static int bayVersion() {

@@ -16,6 +16,7 @@ import za.co.neroland.nerolandcore.link.LinkActionResult;
 import za.co.neroland.nerocompanion.entity.CompanionMode;
 import za.co.neroland.nerocompanion.recovery.LedgerEntry;
 import za.co.neroland.nerocompanion.recovery.LedgerEntry.State;
+import za.co.neroland.nerocompanion.squad.SquadState;
 
 /**
  * The write half of the link module (decision 013): one action, {@code companion}, with four ops.
@@ -81,6 +82,15 @@ public final class CompanionLinkActions implements LinkActionHandler {
         Outcome reclaim(UUID owner, UUID companionId);
 
         Outcome rename(UUID owner, UUID companionId, String requestedName);
+
+        /** Whether {@code owner} has a squad with this id. */
+        default boolean hasSquad(UUID owner, int squad) {
+            return false;
+        }
+
+        default Outcome setSquad(UUID owner, int squad, SquadState state) {
+            return Outcome.refuse("refused");
+        }
     }
 
     private final Supplier<Ops> ops;
@@ -107,7 +117,8 @@ public final class CompanionLinkActions implements LinkActionHandler {
 
     @Override
     public LinkActionResult execute(UUID playerId, String actionId, JsonObject params) {
-        if (!CompanionLinkModule.ACTION_COMPANION.equals(actionId)) {
+        boolean squadAction = CompanionLinkModule.ACTION_SQUAD.equals(actionId);
+        if (!squadAction && !CompanionLinkModule.ACTION_COMPANION.equals(actionId)) {
             return invalid("unknown_action");
         }
         if (playerId == null) {
@@ -123,6 +134,9 @@ public final class CompanionLinkActions implements LinkActionHandler {
         }
         if (!world.admit(playerId)) {
             return invalid("rate_limited");
+        }
+        if (squadAction) {
+            return squad(world, playerId, body);
         }
         Optional<UUID> companionId = uuid(string(body, "companionId"));
         if (companionId.isEmpty()) {
@@ -185,6 +199,43 @@ public final class CompanionLinkActions implements LinkActionHandler {
         answer.addProperty("companionId", companionId.get().toString());
         answer.addProperty("op", op);
         answer.addProperty("result", outcome.pending() ? "pending" : "done");
+        return LinkActionResult.ok(answer);
+    }
+
+    /**
+     * {@code squad} {@code {squad, op}} with op {@code go}, {@code hold} or {@code standby}: the same as the buttons on
+     * the Squad screen. The owner must be online, and a squad id that is not theirs answers {@code NOT_OWNER}.
+     */
+    private static LinkActionResult squad(Ops world, UUID playerId, JsonObject body) {
+        JsonElement raw = body.get("squad");
+        if (!(raw instanceof JsonPrimitive number) || !number.isNumber()) {
+            return invalid("bad_squad");
+        }
+        int id;
+        try {
+            id = number.getAsBigDecimal().intValueExact();
+        } catch (ArithmeticException | NumberFormatException bad) {
+            return invalid("bad_squad");
+        }
+        if (!world.hasSquad(playerId, id)) {
+            return LinkActionResult.error(LinkActionResult.Error.NOT_OWNER, "not_owner");
+        }
+        String op = string(body, "op").orElse("");
+        SquadState state = SquadState.byId(op);
+        if (!state.id().equals(op)) {
+            return invalid("unknown_op");
+        }
+        if (!world.online(playerId)) {
+            return offline();
+        }
+        Outcome outcome = world.setSquad(playerId, id, state);
+        if (outcome == null || !outcome.ok()) {
+            return invalid(outcome == null ? "refused" : outcome.reason());
+        }
+        JsonObject answer = new JsonObject();
+        answer.addProperty("squad", id);
+        answer.addProperty("op", op);
+        answer.addProperty("result", "done");
         return LinkActionResult.ok(answer);
     }
 

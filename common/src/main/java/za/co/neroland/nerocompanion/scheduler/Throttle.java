@@ -30,7 +30,9 @@ public record Throttle(State state, Reason reason) {
         /** Gathering the owner's death drops while the owner is elsewhere: only the salvage goal runs. */
         SALVAGING,
         /** Off-world radiation and no Rad Shielding chip (Nerospace façade). */
-        HAZARD
+        HAZARD,
+        /** One of the companions above the normal limit, and no Squad Beacon in range. */
+        NO_BEACON
     }
 
     public boolean sleeping() {

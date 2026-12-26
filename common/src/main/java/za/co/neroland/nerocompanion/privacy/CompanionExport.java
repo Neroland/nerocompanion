@@ -38,6 +38,8 @@ import za.co.neroland.nerocompanion.incubation.IncubatorStore;
 import za.co.neroland.nerocompanion.recovery.LedgerEntry;
 import za.co.neroland.nerocompanion.recovery.RecoveryBook;
 import za.co.neroland.nerocompanion.salvage.HoldBook;
+import za.co.neroland.nerocompanion.squad.Squad;
+import za.co.neroland.nerocompanion.squad.SquadBook;
 
 /**
  * The data-subject access export (GDPR Art. 15/20, POPIA s23) behind {@code /nscomp export}: everything NeroCompanion
@@ -70,7 +72,8 @@ public final class CompanionExport {
 
     /** The stores the document reads; any may be null (an absent store holds nothing). */
     public record Sources(@Nullable RecoveryBook ledger, @Nullable CapsuleVault vault, @Nullable HoldBook<?> hold,
-            @Nullable IncubatorStore incubators, List<CreaturePets.Pet> pets, @Nullable PrivacyPrefs prefs) {
+            @Nullable IncubatorStore incubators, List<CreaturePets.Pet> pets, @Nullable PrivacyPrefs prefs,
+            @Nullable SquadBook squads) {
     }
 
     private CompanionExport() {
@@ -169,6 +172,25 @@ public final class CompanionExport {
             pets.add(out);
         }
         root.add("creature_pets", pets);
+
+        JsonArray squads = new JsonArray();
+        if (sources.squads() != null) {
+            for (Squad squad : sources.squads().of(subject)) {
+                JsonObject out = new JsonObject();
+                out.addProperty("callsign", squad.callsign().id());
+                out.addProperty("colour", squad.colour().id());
+                out.addProperty("state", squad.state().id());
+                JsonArray members = new JsonArray();
+                squad.members().forEach(member -> members.add(member.toString()));
+                out.add("companions", members);
+                JsonArray orders = new JsonArray();
+                squad.orders().rules().forEach(rule -> orders.add(rule.when().id()
+                        + (rule.when().hasValue() ? " " + rule.value() : "") + " -> " + rule.act().id()));
+                out.add("orders", orders);
+                squads.add(out);
+            }
+        }
+        root.add("squads", squads);
 
         JsonObject notes = new JsonObject();
         notes.addProperty("others", "No other player appears in this file.");

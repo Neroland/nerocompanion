@@ -17,6 +17,8 @@ import za.co.neroland.nerocompanion.entity.CompanionRecord;
 import za.co.neroland.nerocompanion.entity.HomePos;
 import za.co.neroland.nerocompanion.recovery.LedgerEntry;
 import za.co.neroland.nerocompanion.recovery.RecoveryBook;
+import za.co.neroland.nerocompanion.squad.Squad;
+import za.co.neroland.nerocompanion.squad.SquadBook;
 
 /** Shared test world for the link tests: a real Recovery Ledger and a fake rest of the world. */
 final class LinkFixtures {
@@ -45,6 +47,12 @@ final class LinkFixtures {
         final Map<UUID, SalvageView> salvage = new HashMap<>();
         final Map<HomePos, HomeKind> homes = new HashMap<>();
         final List<UUID> entityIds = new ArrayList<>();
+        final SquadBook squadBook = new SquadBook(Map.of());
+
+        @Override
+        public List<Squad> squads(UUID owner) {
+            return squadBook.of(owner);
+        }
 
         CompanionRecord deploy(CompanionRecord record, HomePos at) {
             UUID entity = UUID.randomUUID();

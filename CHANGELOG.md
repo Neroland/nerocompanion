@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-27
+
+### Added
+
+- **Squads.** Group your companions into up to three squads, each with a callsign and a colour. Go, Hold, Stand down and
+  Recall work on the whole squad, and a squad takes one line on the companion strip. Press N for the Squad screen.
+- **Orders.** Give a squad up to eight orders such as "Cargo full: Unload" or "Battery < 20%: Go home". Companions read
+  them from the top and follow the first that fits. Orders only use what a companion can already do.
+- **Hand-over.** A Carry Bot fetches the load of a Mining Bot in its squad, so the miner keeps digging. A Repair Bot mends
+  squad mates before your gear.
+- **Order Card.** Copy a squad's orders to a card, keep it or give it to a friend.
+- **Squad Beacon.** Raises the companion limit from four to six near it.
+- NeroLink: a `squads` section and a `squad` action (Go, Hold, Stand down).
+- Server settings under `squads.`; `squads.enabled=false` switches the feature off.
+- The gallery and the demo exhibit show the Squad Beacon and a written Order Card.
+
+### Changed
+
+- Updated the Neroland build plugins to 0.6.3.
+
 ## [0.15.1] - 2026-12-26
 
 ### Changed

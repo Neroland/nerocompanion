@@ -33,6 +33,7 @@ import za.co.neroland.nerocompanion.client.render.ChargingPadRenderer;
 import za.co.neroland.nerocompanion.client.render.CompanionBayRenderer;
 import za.co.neroland.nerocompanion.client.screen.CompanionBayScreen;
 import za.co.neroland.nerocompanion.client.screen.CompanionScreen;
+import za.co.neroland.nerocompanion.client.screen.SquadScreen;
 import za.co.neroland.nerocompanion.registry.ModBlockEntities;
 import za.co.neroland.nerocompanion.registry.ModMenuTypes;
 
@@ -66,11 +67,13 @@ public final class NeroCompanionFabricClient implements ClientModInitializer {
         blockEntityRenderer(ModBlockEntities.COMPANION_BAY.get(), ctx -> new CompanionBayRenderer());
         menuScreen(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
         menuScreen(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
+        menuScreen(ModMenuTypes.SQUADS.get(), SquadScreen::new);
         //?} else {
         /*BlockEntityRendererRegistry.register(ModBlockEntities.CHARGING_PAD.get(), ctx -> new ChargingPadRenderer());
         BlockEntityRendererRegistry.register(ModBlockEntities.COMPANION_BAY.get(), ctx -> new CompanionBayRenderer());
         MenuScreens.register(ModMenuTypes.COMPANION.get(), CompanionScreen::new);
         MenuScreens.register(ModMenuTypes.BAY.get(), CompanionBayScreen::new);
+        MenuScreens.register(ModMenuTypes.SQUADS.get(), SquadScreen::new);
         *///?}
         //? if >=26.4 {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NeroCompanionCommon.MOD_ID, "companion_hud"),

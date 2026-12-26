@@ -67,4 +67,9 @@ public final class CarryRules {
     public static boolean mayPickUp(int occupiedSlots, int slots) {
         return slots > 0 && occupiedSlots < slots;
     }
+
+    /** Whether a squad's Carry Bot should fetch a mining mate's load: half its slots or more in use. */
+    public static boolean wantsHandOver(int occupied, int slots) {
+        return occupied > 0 && occupied * 2 >= slots;
+    }
 }

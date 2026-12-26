@@ -72,7 +72,8 @@ public final class HudBoard {
         Payloads.HudEntry old = list.get(companionId);
         if (old != null) {
             list.put(companionId, new Payloads.HudEntry(old.companionId(), old.type(), old.name(), old.mode(),
-                    old.energyPct(), old.bondLevel(), old.flags() & ~Payloads.HudEntry.LOADED, -1, old.modes()));
+                    old.energyPct(), old.bondLevel(), old.flags() & ~Payloads.HudEntry.LOADED, -1, old.modes(),
+                    old.squad()));
             this.dirty.add(owner);
         }
     }

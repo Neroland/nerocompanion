@@ -41,11 +41,12 @@ import za.co.neroland.nerocompanion.incubation.IncubatorStore;
 import za.co.neroland.nerocompanion.recovery.RecoveryBook;
 import za.co.neroland.nerocompanion.salvage.DeathWindows;
 import za.co.neroland.nerocompanion.salvage.HoldBook;
+import za.co.neroland.nerocompanion.squad.SquadBook;
 
 /**
  * Erasure clears every player-keyed store, checked with Core's {@link ErasureConformance} harness
  * on the plain JVM (server {@code null}): the real store objects (Recovery Ledger book, Salvage Hold book, Capsule
- * Vault, incubator store, NeroCreatures pets, death windows) are seeded for the subject and a bystander, erased through
+ * Vault, incubator store, squads, NeroCreatures pets, death windows) are seeded for the subject and a bystander, erased through
  * {@link CompanionErasure#eraseStores} - the same fan-out the production eraser runs - and every refreshed backup is
  * captured to prove it no longer holds the subject. Live-companion unbinding needs a running world; its record
  * transform is tested in {@code ReclaimRecordsTest}.
@@ -65,6 +66,7 @@ class CompanionErasureTest {
     private final IncubatorStore incubators = new IncubatorStore();
     private final DeathWindows windows = new DeathWindows();
     private final PrivacyPrefs prefs = new PrivacyPrefs();
+    private final SquadBook squads = new SquadBook(Map.of());
 
     @TempDir
     Path exports;
@@ -95,6 +97,8 @@ class CompanionErasureTest {
         hold.add(player, UUID.randomUUID(), "pickaxe", 0L, 100L, 0L);
         vault.store(record(player));
         incubators.put(new HomePos(HOME.dimension(), new BlockPos(++seeded, 64, 0)), new Incubation(player, 100));
+        squads.create(player, 3).ifPresent(squad -> squads.assign(player, squad.id(), UUID.randomUUID()));
+        squads.create(player, 3);
         UUID pet = UUID.randomUUID();
         pets.add(pet);
         CreaturePets.tamed(player, pet, "nerocreatures:glimmer");
@@ -110,6 +114,10 @@ class CompanionErasureTest {
 
     private boolean exportHeld(UUID player) {
         return CompanionExport.exists(exports, player) || CompanionPrivacy.COOLDOWN.holds(player);
+    }
+
+    private boolean hasSquads(UUID player) {
+        return !squads.of(player).isEmpty() || squads.owners().contains(player) || squads.all().containsKey(player);
     }
 
     private CompanionErasure.Store store(String name, BiConsumer<MinecraftServer, UUID> erase, Predicate<UUID> holds) {
@@ -140,6 +148,7 @@ class CompanionErasureTest {
                 }, p -> hold.holdsFor(p) || windows.holds(p)),
                 store("capsule_vault", (s, p) -> vault.forgetOwner(p), vault::holdsFor),
                 store("incubators", (s, p) -> incubators.forgetOwner(p), p -> !incubators.placedBy(p).isEmpty()),
+                store("squads", (s, p) -> squads.forgetOwner(p), this::hasSquads),
                 store("creature_pets", (s, p) -> CreaturePets.forgetOwner(p), p -> !CreaturePets.petsOf(p).isEmpty()),
                 store("privacy", (s, p) -> prefs.forget(p), prefs::holdsFor),
                 store("exports", (s, p) -> {
@@ -163,13 +172,14 @@ class CompanionErasureTest {
                 .probe("nerocompanion:death_windows", windows::holds)
                 .probe("nerocompanion:capsule_vault", vault::holdsFor)
                 .probe("nerocompanion:incubators", p -> !incubators.placedBy(p).isEmpty())
+                .probe("nerocompanion:squads", this::hasSquads)
                 .probe("nerocompanion:creature_pets", p -> !CreaturePets.petsOf(p).isEmpty())
                 .probe("nerocompanion:privacy", prefs::holdsFor)
                 .probe("nerocompanion:exports", this::exportHeld)
                 .verify(null, subject);
 
-        assertEquals(List.of("recovery_ledger", "salvage_hold", "capsule_vault", "incubators", "creature_pets",
-                "privacy", "exports"),
+        assertEquals(List.of("recovery_ledger", "salvage_hold", "capsule_vault", "incubators", "squads",
+                "creature_pets", "privacy", "exports"),
                 List.copyOf(backupHeldSubject.keySet()), "every store refreshed its backup after erasing");
         backupHeldSubject.forEach((name, held) -> assertFalse(held, name + " backup still held the subject"));
 
@@ -179,6 +189,8 @@ class CompanionErasureTest {
         assertFalse(incubators.placedBy(bystander).isEmpty());
         assertFalse(CreaturePets.petsOf(bystander).isEmpty());
         assertTrue(windows.holds(bystander));
+        assertEquals(2, squads.of(bystander).size());
+        assertEquals(1, squads.of(bystander).get(0).members().size(), "with its members");
         assertTrue(prefs.holdsFor(bystander));
         assertTrue(exportHeld(bystander));
     }

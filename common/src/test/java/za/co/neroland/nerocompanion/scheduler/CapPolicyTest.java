@@ -105,6 +105,29 @@ class CapPolicyTest {
     }
 
     @Test
+    void theBeaconLimitChangesThePlayerCapAndNothingElse() {
+        CompanionLimits beacon = CompanionLimits.DEFAULTS.withMaxPerPlayer(6);
+        assertEquals(new CompanionLimits(6, 16, 32, 64, 10, 96), beacon);
+        assertEquals(4, CompanionLimits.DEFAULTS.maxCompanionsPerPlayer());
+
+        RecoveryBook book = new RecoveryBook();
+        UUID owner = UUID.randomUUID();
+        for (int i = 0; i < 4; i++) {
+            live(book, owner, at("minecraft:overworld", 10, 10));
+        }
+        assertTrue(CapPolicy.canDeploy(book, owner, UUID.randomUUID(), HERE, CompanionLimits.DEFAULTS).denied());
+        assertTrue(CapPolicy.canDeploy(book, owner, UUID.randomUUID(), HERE, beacon).allowed(), "the fifth");
+        live(book, owner, at("minecraft:overworld", 10, 10));
+        assertTrue(CapPolicy.canDeploy(book, owner, UUID.randomUUID(), HERE, beacon).allowed(), "the sixth");
+        live(book, owner, at("minecraft:overworld", 10, 10));
+        assertEquals("authority.nerocompanion.player_cap",
+                CapPolicy.canDeploy(book, owner, UUID.randomUUID(), HERE, beacon).reasonKey(), "never a seventh");
+        assertEquals("authority.nerocompanion.region_cap", CapPolicy.canDeploy(book, UUID.randomUUID(),
+                UUID.randomUUID(), HERE, new CompanionLimits(4, 6, 32, 64, 10, 96).withMaxPerPlayer(6)).reasonKey(),
+                "a beacon never raises the region cap");
+    }
+
+    @Test
     void loadedEntityIndexIsPerServer() {
         Object serverA = new Object();
         Object serverB = new Object();

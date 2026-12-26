@@ -11,7 +11,7 @@ import za.co.neroland.nerocompanion.entity.HomePos;
 import za.co.neroland.nerocompanion.scheduler.CompanionLimits;
 
 /**
- * Low battery: at or below the low-battery percent, head for the home pad or Bay if it
+ * Low battery, or a squad order to go home: at or below the low-battery percent, head for the home pad or Bay if it
  * is in this dimension and within range. If it is not, the scheduler puts the companion to sleep in place instead
  * (and the owner gets the low-battery notice once per discharge). Chargers arrive in Stage 2; until then a
  * companion that reaches home waits there.
@@ -33,7 +33,7 @@ public class ReturnHomeGoal extends Goal {
             return false;
         }
         CompanionLimits limits = NeroCompanionConfig.limits();
-        if (!this.companion.energy().isLow(limits.lowBatteryPercent())) {
+        if (!this.companion.orderedHome() && !this.companion.energy().isLow(limits.lowBatteryPercent())) {
             return false;
         }
         HomePos home = this.companion.home().get();

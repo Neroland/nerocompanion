@@ -12,6 +12,17 @@ settings are decided by the server and apply to everyone; **client** settings ar
 | `throttleDistance` | 32 | 8-256 | Beyond this many blocks from its owner a companion thinks on every 4th tick only |
 | `sleepDistance` | 64 | 16-512 | Beyond this many blocks from its owner an idle companion falls asleep |
 
+## Squads (server)
+
+| Key | Default | Range | What it does |
+|---|---|---|---|
+| `squads.enabled` | true | | Let players group companions into [squads](Squads-and-Orders.md). `false` rests existing squads without deleting them |
+| `squads.maxPerPlayer` | 3 | 1-8 | Most squads one player may have |
+| `squads.maxRules` | 8 | 1-16 | Most orders in one squad |
+| `squads.minRuleSeconds` | 5 | 1-60 | How long an order is kept before one that is not urgent may replace it |
+| `squads.beaconCompanionLimit` | 6 | 1-64 | Most companions a player may have out when the extra ones are near a Squad Beacon (never below `maxCompanionsPerPlayer`) |
+| `squads.beaconRange` | 24 | 8-64 | How far a Squad Beacon reaches, in blocks |
+
 ## Energy (server)
 
 | Key | Default | Range | What it does |

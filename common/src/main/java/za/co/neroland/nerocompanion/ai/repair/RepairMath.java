@@ -21,6 +21,11 @@ public final class RepairMath {
     /** Never spend below this percent of capacity (the low-battery line, {@code 003}). */
     public static final int RESERVE_PERCENT = 10;
 
+    /** One health point of a squad mate costs as much as this many points of durability. */
+    public static final int POINTS_PER_HEALTH = 10;
+    /** Ticks between two health points. */
+    public static final int HEALTH_INTERVAL = 10;
+
     /** Ticks between scans of the owner's gear. */
     public static final int SCAN_INTERVAL = 40;
 

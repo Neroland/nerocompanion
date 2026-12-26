@@ -69,6 +69,23 @@ public final class NeroCompanionConfig {
             "energy.returnHomeRange", 96, 8, 512, true,
             "a low-battery companion only flies or walks home when its home is within this many blocks");
 
+    // --- Squads (server-authoritative) ----------------------------------------------
+    private static final ConfigValue<Boolean> SQUADS_ENABLED = SCHEMA.bool(
+            "squads.enabled", true, true,
+            "let players group their companions into squads with orders (false = existing squads rest)");
+    private static final ConfigValue<Integer> SQUADS_PER_PLAYER = SCHEMA.intRange(
+            "squads.maxPerPlayer", 3, 1, 8, true, "most squads one player may have");
+    private static final ConfigValue<Integer> SQUAD_RULES = SCHEMA.intRange(
+            "squads.maxRules", 8, 1, 16, true, "most rules in one squad's orders");
+    private static final ConfigValue<Integer> SQUAD_RULE_SECONDS = SCHEMA.intRange(
+            "squads.minRuleSeconds", 5, 1, 60, true,
+            "how long a companion follows a rule at least before a rule that is not urgent may replace it");
+    private static final ConfigValue<Integer> SQUAD_BEACON_LIMIT = SCHEMA.intRange(
+            "squads.beaconCompanionLimit", 6, 1, 64, true,
+            "most companions one player may have deployed when the extra ones work near a Squad Beacon (never lower "
+                    + "than maxCompanionsPerPlayer; the region cap still applies)");
+    private static final ConfigValue<Integer> SQUAD_BEACON_RANGE = SCHEMA.intRange(
+            "squads.beaconRange", 24, 8, 64, true, "how far a Squad Beacon reaches, in blocks");
     // --- Companions: authority (server-authoritative) -----------------------------
 
     private static final ConfigValue<Boolean> PVP_BOTS = SCHEMA.bool(
@@ -181,6 +198,17 @@ public final class NeroCompanionConfig {
         int sleep = Math.max(throttle, SLEEP_DISTANCE.get());
         return new CompanionLimits(MAX_COMPANIONS_PER_PLAYER.get(), MAX_ACTIVE_BOTS_PER_REGION.get(), throttle,
                 sleep, LOW_BATTERY_PERCENT.get(), RETURN_HOME_RANGE.get());
+    }
+
+    /** The squad rules, read live. */
+    public record Squads(boolean enabled, int maxPerPlayer, int maxRules, int minRuleTicks, int beaconLimit,
+            int beaconRange) {
+    }
+
+    public static Squads squads() {
+        return new Squads(SQUADS_ENABLED.get(), SQUADS_PER_PLAYER.get(), SQUAD_RULES.get(),
+                SQUAD_RULE_SECONDS.get() * 20, Math.max(MAX_COMPANIONS_PER_PLAYER.get(), SQUAD_BEACON_LIMIT.get()),
+                SQUAD_BEACON_RANGE.get());
     }
 
     /** The configurable authority switches. */

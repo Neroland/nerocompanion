@@ -18,6 +18,7 @@ import za.co.neroland.nerocompanion.charge.ChargingPadBlock;
 import za.co.neroland.nerocompanion.charge.CompanionBayBlock;
 import za.co.neroland.nerocompanion.charge.HandCrankChargerBlock;
 import za.co.neroland.nerocompanion.platform.Services;
+import za.co.neroland.nerocompanion.squad.beacon.SquadBeaconBlock;
 
 /** NeroCompanion's blocks: the three chargers. */
 public final class ModBlocks {
@@ -33,6 +34,14 @@ public final class ModBlocks {
                     /*.sound(SoundType.METAL).noOcclusion().lightLevel(state -> state.getValue(ChargingPadBlock.CHARGING)
                     *///?}
                             ? 7 : 0)));
+    public static final RegistryEntry<SquadBeaconBlock> SQUAD_BEACON = BLOCKS.register("squad_beacon",
+            key -> new SquadBeaconBlock(PropertiesCompat.block(key).mapColor(MapColor.METAL).strength(3.0F)
+                    //? if >=26.4 {
+                    .sound(BlockSoundSets.METAL).noOcclusion()
+                    //?} else {
+                    /*.sound(SoundType.METAL).noOcclusion()
+                    *///?}
+                    .lightLevel(state -> state.getValue(SquadBeaconBlock.ACTIVE) ? 9 : 2)));
     public static final RegistryEntry<CompanionBayBlock> COMPANION_BAY = BLOCKS.register("companion_bay",
             key -> new CompanionBayBlock(PropertiesCompat.block(key).mapColor(MapColor.METAL).strength(3.5F)
                     //? if >=26.4 {

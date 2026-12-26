@@ -15,6 +15,8 @@ Companion screen, or from the NeroLink app. A companion only offers the modes it
 | **Scout** | Flies ahead and marks ores and enemies for you | Helper Drone, Scout Drone |
 | **Sleep** | Powers down and uses no energy; pick any job to wake it | everyone |
 
+To let companions choose between their modes by themselves, give a squad [orders](Squads-and-Orders.md).
+
 ## Things that change a companion's behaviour on their own
 
 - **Low battery**: at `energy.lowBatteryPercent` (10 %) it heads to its home Pad or Bay if that is within

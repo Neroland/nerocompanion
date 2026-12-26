@@ -10,6 +10,7 @@ import za.co.neroland.nerocompanion.entity.CompanionMode;
 import za.co.neroland.nerocompanion.entity.CompanionRecord;
 import za.co.neroland.nerocompanion.entity.HomePos;
 import za.co.neroland.nerocompanion.recovery.LedgerEntry;
+import za.co.neroland.nerocompanion.squad.Squad;
 
 /**
  * What the link sections read from the world (the live server in {@link LiveCompanionLink}, a fake in tests). Every
@@ -69,4 +70,9 @@ public interface CompanionLinkView {
     HomeKind homeKind(HomePos home);
 
     Optional<SalvageView> salvage(UUID owner);
+
+    /** The squads of {@code owner}, in the order they were made; empty with squads switched off. */
+    default List<Squad> squads(UUID owner) {
+        return List.of();
+    }
 }

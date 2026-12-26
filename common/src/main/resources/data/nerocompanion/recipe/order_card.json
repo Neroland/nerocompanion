@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "nerocompanion:blank_chip",
+    "minecraft:paper"
+  ],
+  "result": {
+    "id": "nerocompanion:order_card",
+    "count": 1
+  }
+}

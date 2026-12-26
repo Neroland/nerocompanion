@@ -23,7 +23,7 @@ import za.co.neroland.nerocompanion.look.Look;
  * <p>Stage coordinates are relative to the caller's feet: x {@code 0..length-1} east, z {@code 0..depth-1} south,
  * floor at y-1. Companion sections each start a new row and wrap after {@link #MAX_COLUMNS}; rows sit
  * {@link #ROW_STEP} apart from z {@link #FIRST_ROW_Z}, columns {@link #STEP} apart from x {@link #FIRST_X}. The
- * chargers stand at x {@link #CHARGER_X} on the first three rows. The item wall is the stage's south edge: item frames
+ * chargers and the Squad Beacon stand at x {@link #CHARGER_X} on the first four rows. The item wall is the stage's south edge: item frames
  * on its north face at z {@code wallZ}, {@link #WALL_ROWS} high (y 1 up), one group after another with a label sign
  * under each group's first column (y 0) and one empty column between groups.
  */
@@ -35,7 +35,7 @@ public final class GalleryLayout {
     public static final int ROW_STEP = 5;
     public static final int MAX_COLUMNS = 12;
     public static final int CHARGER_X = 1;
-    public static final int CHARGERS = 3;
+    public static final int CHARGERS = 4;
     /** Air above the floor the build clears (and the wall's height). */
     public static final int HEIGHT = 6;
     public static final int WALL_ROWS = 4;
