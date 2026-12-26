@@ -81,11 +81,13 @@ public class GlowEyesLayer extends RenderLayer<CompanionRenderer.State, EntityMo
 
     private static void submit(SubmitNodeCollector collector, CompanionModel model, CompanionRenderer.State state,
             PoseStack poseStack, RenderType type, int argb) {
+        // The shorter submitModel forms end in the outline colour, not the tint: a tint there is lost.
         //? if >=26.3 {
-        collector.order(1).submitModel(model, state, poseStack, type, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, argb);
+        collector.order(1).submitModel(model, state, poseStack, type, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, argb,
+                null, state.outlineColor);
         //?} else {
         /*collector.order(1).submitModel(model, state, poseStack, type, FULL_BRIGHT, OverlayTexture.NO_OVERLAY, argb,
-                null);
+                null, state.outlineColor, null);
         *///?}
     }
     //?} else if >=1.21.2 {
