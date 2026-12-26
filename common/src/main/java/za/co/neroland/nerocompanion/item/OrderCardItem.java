@@ -10,7 +10,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+//? if >=1.21.2 {
 import net.minecraft.world.InteractionResult;
+//?} else {
+/*import net.minecraft.world.InteractionResultHolder;
+*///?}
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -91,12 +95,24 @@ public class OrderCardItem extends Item {
         return ItemStack.EMPTY;
     }
 
+    //? if >=1.21.2 {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        openSquads(player);
+        return InteractionResult.SUCCESS;
+    }
+    //?} else {
+    /*@Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        openSquads(player);
+        return InteractionResultHolder.success(player.getItemInHand(hand));
+    }
+    *///?}
+
+    private static void openSquads(Player player) {
         if (player instanceof ServerPlayer serverPlayer && !Services.ENTITIES.isFakePlayer(serverPlayer)) {
             SquadActions.open(serverPlayer);
         }
-        return InteractionResult.SUCCESS;
     }
 
     @Override
