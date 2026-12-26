@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-26
+
+### Changed
+
+- Requires Neroland Core 1.38.1.
+- Updated the Neroland build plugins to 0.6.2.
+- Builds against NeroEconomy 0.15.0, Nerospace 2.23.0, NeroFactions 0.15.0, NeroColonies 1.9.0, NeroLogistics 0.19.0,
+  NeroSecurity 0.17.0 and NeoForge 26.4.1.7-beta.
+
+### Fixed
+
+- Companions no longer have white outlines around their eyes and lights on Minecraft 1.21.9 and newer, and their glow
+  shows their state again: amber or red eyes on a low charge, dim lights when asleep and a slow pulse while charging.
+- Crash reports no longer blame NeroCompanion for another mod's broken mixin.
+
 ## [0.15.0] - 2026-12-24
 
 ### Added
