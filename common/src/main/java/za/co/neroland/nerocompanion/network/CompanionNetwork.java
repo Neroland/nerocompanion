@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import za.co.neroland.nerocompanion.ClientBridge;
 import za.co.neroland.nerocompanion.network.payload.Payloads;
+import za.co.neroland.nerocompanion.network.payload.SquadPayloads;
 
 /**
  * NeroCompanion's own payload channel, {@code nerocompanion:main}. Every payload is declared in
@@ -28,7 +29,7 @@ public final class CompanionNetwork {
             StreamCodec<? super RegistryFriendlyByteBuf, T> codec, BiConsumer<T, ServerPlayer> handler) { }
 
     public static final String CHANNEL = "main";
-    public static final String PROTOCOL_VERSION = "1";
+    public static final String PROTOCOL_VERSION = "2";
     private static final List<Clientbound<?>> CLIENTBOUND = new ArrayList<>();
     private static final List<Serverbound<?>> SERVERBOUND = new ArrayList<>();
     private static final AtomicBoolean DECLARED = new AtomicBoolean();
@@ -60,7 +61,10 @@ public final class CompanionNetwork {
             serverbound(Payloads.ApplySkin.TYPE, Payloads.ApplySkin.STREAM_CODEC, ServerActions::applySkin);
             serverbound(Payloads.Reclaim.TYPE, Payloads.Reclaim.STREAM_CODEC, ServerActions::reclaim);
             serverbound(Payloads.OpenCompanion.TYPE, Payloads.OpenCompanion.STREAM_CODEC, ServerActions::openCompanion);
+            serverbound(SquadPayloads.SquadEdit.TYPE, SquadPayloads.SquadEdit.STREAM_CODEC, SquadActions::edit);
             // Server to client: owner-only views, handed to the client through ClientBridge.
+            clientbound(SquadPayloads.SquadSnapshot.TYPE, SquadPayloads.SquadSnapshot.STREAM_CODEC,
+                    p -> ClientBridge.get().onSquadSnapshot(p));
             clientbound(Payloads.HudSync.TYPE, Payloads.HudSync.STREAM_CODEC, p -> ClientBridge.get().onHudSync(p));
             clientbound(Payloads.CompanionSnapshot.TYPE, Payloads.CompanionSnapshot.STREAM_CODEC,
                     p -> ClientBridge.get().onCompanionSnapshot(p));

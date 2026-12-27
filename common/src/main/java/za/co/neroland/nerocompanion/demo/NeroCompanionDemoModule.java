@@ -31,6 +31,7 @@ import za.co.neroland.nerocompanion.entity.CompanionEntity;
 import za.co.neroland.nerocompanion.entity.GalleryPose;
 import za.co.neroland.nerocompanion.incubation.Incubation;
 import za.co.neroland.nerocompanion.item.CompanionDeployer;
+import za.co.neroland.nerocompanion.item.OrderCardItem;
 import za.co.neroland.nerocompanion.item.ScrapEggItem;
 import za.co.neroland.nerocompanion.registry.ModBlocks;
 import za.co.neroland.nerocompanion.registry.ModDataComponents;
@@ -153,7 +154,7 @@ public final class NeroCompanionDemoModule implements DemoModule {
         sign(ctx, "charging", 8, 5, 15);
     }
 
-    // The first tier of every chip on the wall, a stocked barrel and an empty, powered pad.
+    // The first tier of every chip on the wall, a stocked barrel, an empty, powered pad and a Squad Beacon.
     private static void deploy(DemoBuildContext ctx) {
         stage(ctx, 17, 28, 17, 11);
         List<Item> chips = new ArrayList<>();
@@ -182,11 +183,17 @@ public final class NeroCompanionDemoModule implements DemoModule {
             box.setItem(11, ScrapEggItem.withTicks(new ItemStack(ModItems.SCRAP_EGG.get()),
                     Incubation.HATCH_TICKS - 300));
             box.setItem(12, new ItemStack(ModItems.CAPSULE.get()));
+            ItemStack card = new ItemStack(ModItems.ORDER_CARD.get());
+            ModDataComponents.ORDERS.set(card, OrderCardItem.EXAMPLE);
+            box.setItem(13, card);
             for (int i = 0; i < Math.min(chips.size(), 9); i++) {
                 box.setItem(18 + i, new ItemStack(chips.get(i)));
             }
         }
         pad(ctx, 24, 1, 14);
+        // Lit by the exhibit's own companions; using it opens the visitor's own squads.
+        ctx.set(ctx.at(27, 1, 14), ModBlocks.SQUAD_BEACON.get().defaultBlockState());
+        plate(ctx, block("squad_beacon"), 27.5D, 2.5D, 14.5D);
         sign(ctx, "deploy", 23, 5, 15);
     }
 

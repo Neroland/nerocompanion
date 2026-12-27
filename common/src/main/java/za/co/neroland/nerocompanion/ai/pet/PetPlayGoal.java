@@ -47,7 +47,7 @@ public class PetPlayGoal extends Goal {
                 || this.pet.getRandom().nextInt(PlayRules.CHANCE_IN) != 0) {
             return false;
         }
-        this.kind = PlayRules.pick(this.pet.getRandom().nextInt(100), this.pet.mode() == CompanionMode.STAY);
+        this.kind = PlayRules.pick(this.pet.getRandom().nextInt(100), this.pet.activeMode() == CompanionMode.STAY);
         return true;
     }
 

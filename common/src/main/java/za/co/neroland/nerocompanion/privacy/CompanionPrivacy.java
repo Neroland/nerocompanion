@@ -35,6 +35,7 @@ import za.co.neroland.nerocompanion.recovery.RecoveryBook;
 import za.co.neroland.nerocompanion.registry.ModDataComponents;
 import za.co.neroland.nerocompanion.salvage.Salvage;
 import za.co.neroland.nerocompanion.salvage.SalvageHold;
+import za.co.neroland.nerocompanion.squad.SquadLedger;
 
 /**
  * The server side of NeroCompanion's privacy controls (POPIA / GDPR):
@@ -182,7 +183,7 @@ public final class CompanionPrivacy {
     static JsonObject document(MinecraftServer server, UUID subject, long now) {
         CompanionExport.Sources sources = new CompanionExport.Sources(RecoveryLedger.book(server),
                 CapsuleVault.get(server), SalvageHold.book(server), IncubatorStore.get(server),
-                CreaturePets.petsOf(subject), prefs(server));
+                CreaturePets.petsOf(subject), prefs(server), SquadLedger.book(server));
         return CompanionExport.build(subject, sources, exportSettings(), CompanionPrivacy::describeItem, now);
     }
 
@@ -369,6 +370,28 @@ public final class CompanionPrivacy {
             public void backup() {
                 SavedDataRecovery.backupNow(server.overworld(), IncubatorStore.TYPE, IncubatorStore.get(server),
                         IncubatorStore.RECOVERY_NAME);
+            }
+        });
+        stores.add(new RetentionSweep.Store() {
+            @Override
+            public String name() {
+                return "squads";
+            }
+
+            @Override
+            public Set<UUID> owners() {
+                return Set.copyOf(SquadLedger.book(server).owners());
+            }
+
+            @Override
+            public void purgeOwner(UUID owner) {
+                SquadLedger.book(server).forgetOwner(owner);
+            }
+
+            @Override
+            public void backup() {
+                SavedDataRecovery.backupNow(server.overworld(), SquadLedger.TYPE, SquadLedger.get(server),
+                        SquadLedger.RECOVERY_NAME);
             }
         });
         stores.add(new RetentionSweep.Store() {

@@ -143,6 +143,17 @@
       ],
       "yaw": 0.0,
       "pitch": 0.0
+    },
+    {
+      "slug": "squad_beacon",
+      "commands": [],
+      "camera": [
+        3.6,
+        201.2,
+        16.6
+      ],
+      "yaw": 65.0,
+      "pitch": 28.0
     }
   ]
 }

@@ -1,6 +1,7 @@
 package za.co.neroland.nerocompanion.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
@@ -19,6 +20,15 @@ import org.junit.jupiter.api.Test;
 
 import za.co.neroland.nerocompanion.entity.CompanionMode;
 import za.co.neroland.nerocompanion.network.payload.Payloads;
+import za.co.neroland.nerocompanion.network.payload.SquadPayloads;
+import za.co.neroland.nerocompanion.squad.Callsign;
+import za.co.neroland.nerocompanion.squad.OrderAct;
+import za.co.neroland.nerocompanion.squad.OrderList;
+import za.co.neroland.nerocompanion.squad.OrderRule;
+import za.co.neroland.nerocompanion.squad.OrderWhen;
+import za.co.neroland.nerocompanion.squad.SquadColour;
+import za.co.neroland.nerocompanion.squad.SquadState;
+import za.co.neroland.nerocompanion.squad.SquadTag;
 
 /** Every nerocompanion:main payload survives its stream codec unchanged; malformed lists are refused. */
 class PayloadCodecTest {
@@ -61,9 +71,11 @@ class PayloadCodecTest {
         Payloads.HudEntry a = new Payloads.HudEntry(ID, Optional.of(TYPE), "Pip", CompanionMode.SCOUT, 73, 3,
                 Payloads.HudEntry.LOADED | Payloads.HudEntry.WORKING, 1234,
                 Payloads.HudEntry.modeBits(true, false, CompanionMode.FOLLOW)
-                        | Payloads.HudEntry.modeBits(false, true, CompanionMode.GUARD));
+                        | Payloads.HudEntry.modeBits(false, true, CompanionMode.GUARD),
+                SquadTag.pack(2, Callsign.ZENITH, SquadColour.WHITE, SquadState.HOLD));
         Payloads.HudEntry b = new Payloads.HudEntry(UUID.randomUUID(), Optional.empty(), "", CompanionMode.SLEEP, 0, 0,
-                Payloads.HudEntry.SLEEPING | Payloads.HudEntry.LOW_BATTERY, -1, 0);
+                Payloads.HudEntry.SLEEPING | Payloads.HudEntry.LOW_BATTERY, -1, 0,
+                SquadTag.NONE);
         Payloads.HudSync back = roundTrip(Payloads.HudSync.STREAM_CODEC, new Payloads.HudSync(List.of(a, b)));
         assertEquals(List.of(a, b), back.entries());
         assertEquals(true, back.entries().get(0).supports(CompanionMode.FOLLOW));
@@ -119,6 +131,62 @@ class PayloadCodecTest {
         Payloads.ScoutMarks capped = new Payloads.ScoutMarks(marks, 40);
         assertEquals(Payloads.ScoutMarks.MAX_MARKS, capped.marks().size());
         same(Payloads.ScoutMarks.STREAM_CODEC, capped);
+    }
+
+    @Test
+    void squadEdits() {
+        for (SquadPayloads.Op op : SquadPayloads.Op.values()) {
+            same(SquadPayloads.SquadEdit.STREAM_CODEC, new SquadPayloads.SquadEdit(op, 2, 7, -1, Optional.of(ID)));
+            same(SquadPayloads.SquadEdit.STREAM_CODEC, new SquadPayloads.SquadEdit(op, -1, 0, 1, Optional.empty()));
+        }
+    }
+
+    @Test
+    void squadSnapshot() {
+        OrderList orders = new OrderList(List.of(new OrderRule(OrderWhen.BATTERY_BELOW, 90, OrderAct.GO_HOME),
+                new OrderRule(OrderWhen.ALWAYS, 0, OrderAct.MINE)));
+        same(SquadPayloads.SquadSnapshot.STREAM_CODEC, new SquadPayloads.SquadSnapshot(
+                List.of(new SquadPayloads.SquadView(0, Callsign.VEGA, SquadColour.PINK, SquadState.GO,
+                        List.of(ID, UUID.randomUUID()), orders)),
+                List.of(new SquadPayloads.MemberView(ID, Optional.of(TYPE), "Pip", 100, 3, 27, CompanionMode.MINE,
+                        SquadPayloads.MemberView.LOADED | SquadPayloads.MemberView.AWAY,
+                        1 << OrderAct.SLEEP.ordinal() | 1)), 8, 16, -1, Payloads.Feedback.NONE));
+    }
+
+    @Test
+    void outOfRangeSquadOrdinalsReadAsHarmlessValues() {
+        for (int raw : new int[] {-128, -1, 8, 99, 127}) {
+            FriendlyByteBuf edit = new FriendlyByteBuf(Unpooled.buffer());
+            edit.writeByte(raw).writeByte(raw).writeByte(raw).writeByte(raw);
+            edit.writeBoolean(false);
+            assertNotNull(SquadPayloads.SquadEdit.STREAM_CODEC.decode(edit).op());
+
+            FriendlyByteBuf orders = new FriendlyByteBuf(Unpooled.buffer());
+            orders.writeVarInt(1);
+            orders.writeByte(raw).writeByte(raw).writeByte(raw);
+            OrderRule rule = SquadPayloads.orders(orders).rules().get(0);
+            assertNotNull(rule.act());
+            assertEquals(new OrderRule(rule.when(), raw, rule.act()), rule, "the value is clamped");
+        }
+    }
+
+    @Test
+    void anOversizedOrderListIsRefusedOrCut() {
+        FriendlyByteBuf refused = new FriendlyByteBuf(Unpooled.buffer());
+        refused.writeVarInt(Integer.MAX_VALUE);
+        assertThrows(IllegalArgumentException.class, () -> SquadPayloads.orders(refused));
+
+        FriendlyByteBuf cut = new FriendlyByteBuf(Unpooled.buffer());
+        cut.writeVarInt(40);
+        for (int i = 0; i < 40; i++) {
+            cut.writeByte(0).writeByte(0).writeByte(0);
+        }
+        assertEquals(OrderList.HARD_CAP, SquadPayloads.orders(cut).size());
+    }
+
+    @Test
+    void theProtocolVersionCoversTheSquadPayloads() {
+        assertEquals("2", CompanionNetwork.PROTOCOL_VERSION);
     }
 
     @Test

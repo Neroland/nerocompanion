@@ -21,7 +21,8 @@ import za.co.neroland.nerocompanion.platform.Services;
 /**
  * NeroCompanion's plug into Neroland Core's link API (decision 013), registered last from
  * {@link NeroCompanionCommon#init()} inside its try/catch: module id {@value #MODULE_ID}, schema
- * {@value #SCHEMA_VERSION}, sections {@code roster}, {@code salvage}, {@code bay}, action {@code companion}.
+ * {@value #SCHEMA_VERSION}, sections {@code roster}, {@code salvage}, {@code bay},
+ * {@code squads}, actions {@code companion} and {@code squad}.
  *
  * <ul>
  *   <li><b>Read</b> - {@link CompanionLinkSnapshots}: the requester's own companions by owner UUID from the Recovery
@@ -44,7 +45,11 @@ public final class CompanionLinkModule {
     public static final String SECTION_ROSTER = "roster";
     public static final String SECTION_SALVAGE = "salvage";
     public static final String SECTION_BAY = "bay";
+    /** The requester's own squads (0.16.0, additive). */
+    public static final String SECTION_SQUADS = "squads";
     public static final String ACTION_COMPANION = "companion";
+    /** Go, hold or stand down for one of the requester's own squads (0.16.0, additive). */
+    public static final String ACTION_SQUAD = "squad";
     /**
      * Optional {@code roster} parameter (0.11.0, additive): a companion id the roster gives its owner. With it the
      * roster lists only that one of the requester's companions (none when it is not theirs or not known), in the
@@ -52,8 +57,9 @@ public final class CompanionLinkModule {
      */
     public static final String PARAM_COMPANION = "companion";
 
-    public static final List<String> SECTIONS = List.of(SECTION_ROSTER, SECTION_SALVAGE, SECTION_BAY);
-    public static final List<String> ACTIONS = List.of(ACTION_COMPANION);
+    public static final List<String> SECTIONS = List.of(SECTION_ROSTER, SECTION_SALVAGE, SECTION_BAY,
+            SECTION_SQUADS);
+    public static final List<String> ACTIONS = List.of(ACTION_COMPANION, ACTION_SQUAD);
 
     /** Bond level-ups below this are not worth a notification (decision 013: levels 2-4). */
     static final int FIRST_NOTIFIED_BOND_LEVEL = 2;

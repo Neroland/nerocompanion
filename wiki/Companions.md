@@ -39,7 +39,7 @@ iron, with iron below) only recalls companions.
 - It acts with its owner's permissions and never more: it does not break, open, place or attack anything its
   owner could not. See [Server Admin](Server-Admin.md).
 - It sleeps (no thinking, no battery use) while its owner is offline, in another dimension or far away.
-- A server limits how many companions each player has out at once (`maxCompanionsPerPlayer`, 4 by default).
+- A server limits how many companions each player has out at once (`maxCompanionsPerPlayer`, 4 by default; 6 near a [Squad Beacon](Squads-and-Orders.md#squad-beacon)).
   Capsuled and parked companions do not count.
 - Killed or left behind? It is **lost**, not gone: see [Recovery & Death Salvage](Recovery-and-Death-Salvage.md).
 - Creative-mode spawn eggs exist for every type; they are not craftable.

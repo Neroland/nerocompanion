@@ -34,6 +34,7 @@ import za.co.neroland.nerocompanion.entity.CompanionMode;
 import za.co.neroland.nerocompanion.entity.GalleryDisplays;
 import za.co.neroland.nerocompanion.incubation.Incubation;
 import za.co.neroland.nerocompanion.item.CompanionDeployer;
+import za.co.neroland.nerocompanion.item.OrderCardItem;
 import za.co.neroland.nerocompanion.item.ScrapEggItem;
 import za.co.neroland.nerocompanion.look.Looks;
 import za.co.neroland.nerocompanion.recovery.Recovery;
@@ -149,7 +150,8 @@ public final class GalleryCommands {
         }
         List<BlockState> chargers = List.of(ModBlocks.CHARGING_PAD.get().defaultBlockState(),
                 ModBlocks.COMPANION_BAY.get().defaultBlockState(),
-                ModBlocks.HAND_CRANK_CHARGER.get().defaultBlockState());
+                ModBlocks.HAND_CRANK_CHARGER.get().defaultBlockState(),
+                ModBlocks.SQUAD_BEACON.get().defaultBlockState());
         for (int i = 0; i < chargers.size() && i < plan.chargers().size(); i++) {
             int[] at = plan.chargers().get(i);
             place(level, origin.offset(at[0], 0, at[1]), chargers.get(i), changes);
@@ -225,8 +227,14 @@ public final class GalleryCommands {
     /** The stack a wall slot shows; empty when its item is not registered. */
     static ItemStack stackFor(ServerLevel level, ServerPlayer player, GalleryLayout.WallItem item) {
         return switch (item.kind()) {
-            case ITEM -> item.item() == null ? ItemStack.EMPTY
-                    : new ItemStack(BuiltInRegistries.ITEM.getValue(item.item()));
+            case ITEM -> {
+                ItemStack shown = item.item() == null ? ItemStack.EMPTY
+                        : new ItemStack(BuiltInRegistries.ITEM.getValue(item.item()));
+                if (shown.getItem() instanceof OrderCardItem) {
+                    ModDataComponents.ORDERS.set(shown, OrderCardItem.EXAMPLE);
+                }
+                yield shown;
+            }
             case FILLED_CAPSULE -> {
                 ItemStack capsule = new ItemStack(ModItems.CAPSULE.get());
                 // The shareable part only (no owner), full charge, no ticket and nothing in the vault: a display.

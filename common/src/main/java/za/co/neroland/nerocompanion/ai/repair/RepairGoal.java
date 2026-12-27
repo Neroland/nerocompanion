@@ -11,6 +11,7 @@ import za.co.neroland.nerocompanion.chip.ChipEffects;
 import za.co.neroland.nerocompanion.energy.CompanionEnergy;
 import za.co.neroland.nerocompanion.entity.CompanionEntity;
 import za.co.neroland.nerocompanion.entity.type.CompanionType;
+import za.co.neroland.nerocompanion.squad.Squads;
 
 /**
  * REPAIR mode: every {@link RepairMath#SCAN_INTERVAL} ticks, while the online owner is within range in the same
@@ -24,6 +25,8 @@ public final class RepairGoal extends Goal {
 
     private final CompanionEntity bot;
     private int slot = -1;
+    /** The squad mate being repaired; squad mates come before the owner's gear. */
+    private CompanionEntity patient;
     private int nextScan;
 
     public RepairGoal(CompanionEntity bot, CompanionType type) {
@@ -45,6 +48,42 @@ public final class RepairGoal extends Goal {
         return this.bot.distanceToSqr(owner) <= this.rangeSq() ? owner : null;
     }
 
+    private boolean canAffordHealth() {
+        CompanionEnergy energy = this.bot.energy();
+        return RepairMath.affordablePoints(energy.stored(), energy.capacity(), RepairMath.POINTS_PER_HEALTH)
+                >= RepairMath.POINTS_PER_HEALTH;
+    }
+
+    /** The nearest damaged squad mate in range, or null. */
+    private CompanionEntity damagedMate() {
+        for (CompanionEntity mate : Squads.matesNear(this.bot, Math.sqrt(this.rangeSq()))) {
+            if (this.needsCare(mate)) {
+                return mate;
+            }
+        }
+        return null;
+    }
+
+    private boolean needsCare(CompanionEntity mate) {
+        return mate.isAlive() && !mate.isRemoved() && mate.level() == this.bot.level()
+                && mate.getHealth() < mate.getMaxHealth() && this.bot.distanceToSqr(mate) <= this.rangeSq();
+    }
+
+    /** One health point every {@link RepairMath#HEALTH_INTERVAL} ticks, paid from the bot's own battery. */
+    private void care() {
+        this.bot.getLookControl().setLookAt(this.patient, 10.0F, this.bot.getMaxHeadXRot());
+        if (this.bot.tickCount % RepairMath.HEALTH_INTERVAL != 0 || !this.needsCare(this.patient)
+                || !this.canAffordHealth()
+                || !this.bot.energy().tryPay(RepairMath.cost(RepairMath.POINTS_PER_HEALTH))) {
+            return;
+        }
+        this.patient.heal(1.0F);
+        if (this.patient.getHealth() >= this.patient.getMaxHealth()) {
+            this.bot.jobDone(za.co.neroland.nerocompanion.progression.CompanionProgress.Work.REPAIR);
+            this.patient = null;
+        }
+    }
+
     private boolean canAffordAPoint() {
         CompanionEnergy energy = this.bot.energy();
         return RepairMath.affordablePoints(energy.stored(), energy.capacity(), 1) > 0;
@@ -56,6 +95,10 @@ public final class RepairGoal extends Goal {
             return false;
         }
         this.nextScan = this.bot.tickCount + RepairMath.SCAN_INTERVAL;
+        this.patient = this.canAffordHealth() ? this.damagedMate() : null;
+        if (this.patient != null) {
+            return true;
+        }
         ServerPlayer owner = this.ownerInRange();
         if (owner == null || !this.canAffordAPoint()) {
             return false;
@@ -67,6 +110,9 @@ public final class RepairGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
+        if (this.patient != null) {
+            return this.canAffordHealth() && this.needsCare(this.patient);
+        }
         if (this.slot < 0 || !this.canAffordAPoint()) {
             return false;
         }
@@ -82,6 +128,7 @@ public final class RepairGoal extends Goal {
     @Override
     public void stop() {
         this.bot.setWorking(false);
+        this.patient = null;
         this.slot = -1;
     }
 
@@ -92,6 +139,10 @@ public final class RepairGoal extends Goal {
 
     @Override
     public void tick() {
+        if (this.patient != null) {
+            this.care();
+            return;
+        }
         ServerPlayer owner = this.ownerInRange();
         if (owner == null || this.slot < 0) {
             return;

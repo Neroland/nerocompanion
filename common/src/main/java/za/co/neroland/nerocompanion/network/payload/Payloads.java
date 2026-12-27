@@ -158,7 +158,7 @@ public final class Payloads {
 
     /** One of the owner's LIVE companions, for the HUD strip and the Remote's target list. */
     public record HudEntry(UUID companionId, Optional<Identifier> type, String name, CompanionMode mode,
-            int energyPct, int bondLevel, int flags, int entityId, int modes) {
+            int energyPct, int bondLevel, int flags, int entityId, int modes, int squad) {
         public static final int LOADED = 1;
         public static final int SLEEPING = 2;
         public static final int LOW_BATTERY = 4;
@@ -191,12 +191,13 @@ public final class Payloads {
             buf.writeByte(e.flags);
             buf.writeVarInt(e.entityId + 1);
             buf.writeVarInt(e.modes);
+            buf.writeVarInt(e.squad + 1);
         }
 
         static HudEntry read(FriendlyByteBuf buf) {
             return new HudEntry(buf.readUUID(), Wire.id(buf), Wire.string(buf), Wire.mode(buf),
                     Math.max(0, Math.min(100, buf.readByte())), Math.max(0, Math.min(4, buf.readByte())),
-                    buf.readByte() & 0xFF, buf.readVarInt() - 1, buf.readVarInt());
+                    buf.readByte() & 0xFF, buf.readVarInt() - 1, buf.readVarInt(), buf.readVarInt() - 1);
         }
     }
 

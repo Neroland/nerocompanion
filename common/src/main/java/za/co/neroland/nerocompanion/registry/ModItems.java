@@ -22,6 +22,7 @@ import za.co.neroland.nerocompanion.item.FetchBallItem;
 import za.co.neroland.nerocompanion.item.RemoteItem;
 import za.co.neroland.nerocompanion.item.ScrapEggItem;
 import za.co.neroland.nerocompanion.item.CompanionSpawnEggItem;
+import za.co.neroland.nerocompanion.item.OrderCardItem;
 import za.co.neroland.nerocompanion.platform.Services;
 
 /** NeroCompanion's items. */
@@ -37,6 +38,10 @@ public final class ModItems {
     /** The Scrap Egg: incubated on a Charging Pad or in a Bay, it hatches a Scrapling. */
     public static final RegistryEntry<Item> SCRAP_EGG = ITEMS.register("scrap_egg",
             key -> new ScrapEggItem(new Item.Properties().setId(key).stacksTo(16)));
+
+    /** The Order Card: a copy of a squad's orders to share. */
+    public static final RegistryEntry<Item> ORDER_CARD = ITEMS.register("order_card",
+            key -> new OrderCardItem(new Item.Properties().setId(key).stacksTo(1)));
 
     /** The Remote: tap your companion for its screen, hold for the job radial, sneak-use to recall. */
     public static final RegistryEntry<Item> REMOTE = ITEMS.register("remote",
@@ -74,6 +79,7 @@ public final class ModItems {
 
     // --- the chargers' block items -----------------------------------------------------------------
     public static final RegistryEntry<Item> CHARGING_PAD = blockItem("charging_pad", ModBlocks.CHARGING_PAD);
+    public static final RegistryEntry<Item> SQUAD_BEACON = blockItem("squad_beacon", ModBlocks.SQUAD_BEACON);
     public static final RegistryEntry<Item> COMPANION_BAY = blockItem("companion_bay", ModBlocks.COMPANION_BAY);
     public static final RegistryEntry<Item> HAND_CRANK_CHARGER = blockItem("hand_crank_charger",
             ModBlocks.HAND_CRANK_CHARGER);

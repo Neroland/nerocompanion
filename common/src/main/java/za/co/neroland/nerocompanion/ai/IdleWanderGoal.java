@@ -38,7 +38,7 @@ public class IdleWanderGoal extends Goal {
     }
 
     private Vec3 center() {
-        if (this.companion.mode() == CompanionMode.STAY) {
+        if (this.companion.activeMode() == CompanionMode.STAY) {
             return this.companion.stayAnchor();
         }
         ServerPlayer owner = this.companion.owner();

@@ -25,6 +25,11 @@ import za.co.neroland.nerocompanion.entity.CompanionMode;
 import za.co.neroland.nerocompanion.entity.CompanionRecord;
 import za.co.neroland.nerocompanion.entity.HomePos;
 import za.co.neroland.nerocompanion.recovery.LedgerEntry.State;
+import za.co.neroland.nerocompanion.squad.OrderAct;
+import za.co.neroland.nerocompanion.squad.OrderList;
+import za.co.neroland.nerocompanion.squad.OrderRule;
+import za.co.neroland.nerocompanion.squad.OrderWhen;
+import za.co.neroland.nerocompanion.squad.SquadState;
 
 /**
  * The link sections are requester-scoped by owner UUID and carry no coordinates and no player or entity UUID
@@ -250,5 +255,27 @@ class CompanionLinkSnapshotsTest {
         CompanionLinkSnapshots offline = new CompanionLinkSnapshots(() -> null);
         assertEquals(0, offline.snapshot(alice, "roster", Map.of()).getAsJsonArray("companions").size());
         assertFalse(offline.snapshot(alice, "salvage", Map.of()).get("held").getAsBoolean());
+    }
+
+    @Test
+    void squadsShowOnlyTheRequestersOwnWithTheDocumentedFields() {
+        int id = world.squadBook.create(alice, 3).orElseThrow().id();
+        world.squadBook.create(bob, 3);
+        populate();
+        UUID member = aliceBot.companionId();
+        world.squadBook.assign(alice, id, member);
+        world.squadBook.assign(alice, id, UUID.randomUUID());
+        world.squadBook.update(alice, id, squad -> squad.withState(SquadState.GO).withOrders(new OrderList(List.of(
+                new OrderRule(OrderWhen.BATTERY_BELOW, 20, OrderAct.GO_HOME), OrderRule.NEW))));
+        JsonArray rows = snapshots.snapshot(alice, "squads", Map.of()).getAsJsonArray("squads");
+        assertEquals(1, rows.size());
+        JsonObject row = rows.get(0).getAsJsonObject();
+        assertEquals(Set.of("id", "callsign", "colour", "state", "companions", "orders"), row.keySet());
+        assertEquals("go", row.get("state").getAsString());
+        assertEquals("[\"" + member + "\"]", row.getAsJsonArray("companions").toString(),
+                "an id that is not one of the player's own companions is left out");
+        assertEquals("[{\"when\":\"battery_below\",\"value\":20,\"do\":\"go_home\"},"
+                + "{\"when\":\"always\",\"do\":\"follow\"}]", row.getAsJsonArray("orders").toString());
+        assertEquals(0, snapshots.snapshot(UUID.randomUUID(), "squads", Map.of()).getAsJsonArray("squads").size());
     }
 }

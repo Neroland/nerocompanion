@@ -27,6 +27,7 @@ import za.co.neroland.nerocompanion.entity.HomePos;
 import za.co.neroland.nerocompanion.network.RateLimiter;
 import za.co.neroland.nerocompanion.network.RenameRules;
 import za.co.neroland.nerocompanion.recovery.LedgerEntry;
+import za.co.neroland.nerocompanion.squad.SquadState;
 
 /** The {@code companion} action: ownership against the ledger, online rules, rate limit, size cap, rename filter. */
 class CompanionLinkActionsTest {
@@ -63,6 +64,17 @@ class CompanionLinkActionsTest {
         @Override
         public CompanionLinkActions.Outcome setMode(UUID owner, UUID companionId, CompanionMode mode) {
             done.add("set_mode:" + mode.id());
+            return CompanionLinkActions.Outcome.done();
+        }
+
+        @Override
+        public boolean hasSquad(UUID owner, int squad) {
+            return world.squadBook.squad(owner, squad).isPresent();
+        }
+
+        @Override
+        public CompanionLinkActions.Outcome setSquad(UUID owner, int squad, SquadState state) {
+            done.add("squad:" + squad + ":" + state.id());
             return CompanionLinkActions.Outcome.done();
         }
 
@@ -173,6 +185,37 @@ class CompanionLinkActionsTest {
         assertTrue(stored.codePointCount(0, stored.length()) <= CompanionRecord.MAX_NAME_LENGTH, stored);
         assertFalse(stored.contains("§"), stored);
         assertEquals("bad_name", run(alice, op(mine.companionId(), "rename", "name", "x".repeat(200))).message());
+    }
+
+    private static JsonObject squadOp(Number squad, String op) {
+        JsonObject body = new JsonObject();
+        body.addProperty("requestId", UUID.randomUUID().toString());
+        body.addProperty("squad", squad);
+        body.addProperty("op", op);
+        return body;
+    }
+
+    private LinkActionResult squad(UUID who, Number squad, String op) {
+        ops.tick += 200;
+        return actions.execute(who, "squad", squadOp(squad, op));
+    }
+
+    @Test
+    void theSquadActionIsForItsOnlineOwnerOnly() {
+        int id = world.squadBook.create(alice, 3).orElseThrow().id();
+        ops.online.add(bob);
+        assertEquals(LinkActionResult.Error.NOT_OWNER, squad(bob, id, "go").error());
+        assertEquals(squad(bob, id + 50, "go").message(), squad(bob, id, "go").message());
+        assertEquals(LinkActionResult.Error.PLAYER_OFFLINE_REQUIRED, squad(alice, id, "go").error());
+        assertTrue(ops.done.isEmpty(), "nothing ran: " + ops.done);
+        ops.online.add(alice);
+        LinkActionResult ok = squad(alice, id, "hold");
+        assertTrue(ok.ok(), ok.message());
+        assertEquals("hold", ok.state().get("op").getAsString());
+        assertEquals("unknown_op", squad(alice, id, "attack").message());
+        assertEquals("bad_squad", squad(alice, 1.5D, "go").message());
+        assertEquals("bad_squad", squad(alice, 99_999_999_999L, "go").message());
+        assertEquals(List.of("squad:" + id + ":hold"), ops.done);
     }
 
     @Test

@@ -16,7 +16,9 @@ import za.co.neroland.nerocompanion.client.CompanionColours;
 import za.co.neroland.nerocompanion.client.gui.Sheet;
 import za.co.neroland.nerocompanion.client.gui.UiFormat;
 import za.co.neroland.nerocompanion.config.NeroCompanionConfig;
+import za.co.neroland.nerocompanion.entity.CompanionMode;
 import za.co.neroland.nerocompanion.network.payload.Payloads;
+import za.co.neroland.nerocompanion.squad.SquadTag;
 import za.co.neroland.nerolandcore.client.notify.NeroNotifications;
 
 /**
@@ -75,9 +77,10 @@ public final class CompanionHud {
         int gh = g.guiHeight();
         boolean minimal = gw < 320;
         boolean compact = !minimal && (gw < 400 || gh < 240 || config.compact() || !config.showNames());
-        int max = Math.min(NeroCompanionConfig.limits().maxCompanionsPerPlayer(), 6);
-        int shown = Math.min(entries.size(), max);
-        boolean more = entries.size() > max;
+        List<List<Payloads.HudEntry>> lines = lines(entries);
+        int max = Math.min(NeroCompanionConfig.squads().beaconLimit(), 6);
+        int shown = Math.min(lines.size(), max);
+        boolean more = lines.size() > max;
         int ew = minimal ? MINIMAL_W : compact ? COMPACT_W : FULL_W;
         int eh = minimal ? MINIMAL_H : ENTRY_H;
         int rows = shown + (more ? 1 : 0);
@@ -97,22 +100,82 @@ public final class CompanionHud {
         drawnAt = System.nanoTime();
         boolean upward = anchor.startsWith("BOTTOM");
         long time = mc.level == null ? 0L : mc.level.getGameTime();
-        int highlighted = ClientState.highlightedIndex();
+        Payloads.HudEntry target = ClientState.highlightedEntry();
         for (int i = 0; i < shown; i++) {
-            Payloads.HudEntry e = entries.get(i);
+            List<Payloads.HudEntry> line = lines.get(i);
+            Payloads.HudEntry e = line.get(0);
             int ex = minimal ? x + i * (ew + GAP) : x;
             int ey = minimal ? y : upward ? y + totalH - eh - i * (eh + GAP) : y + i * (eh + GAP);
-            if (minimal) {
+            if (e.squad() >= 0) {
+                squad(g, mc.font, line, ex, ey, minimal, !compact, line.contains(target), time);
+            } else if (minimal) {
                 minimal(g, e, ex, ey);
             } else {
-                entry(g, mc.font, e, ex, ey, !compact, i == highlighted, time);
+                entry(g, mc.font, e, ex, ey, !compact, e == target, time);
             }
         }
         if (more) {
             int ey = minimal ? y : upward ? y + totalH - eh - shown * (eh + GAP) : y + shown * (eh + GAP);
             int ex = minimal ? x + shown * (ew + GAP) : x;
-            g.text(mc.font, Component.translatable("gui.nerocompanion.hud.more", entries.size() - max), ex + 4, ey + 2,
+            g.text(mc.font, Component.translatable("gui.nerocompanion.hud.more", lines.size() - max), ex + 4, ey + 2,
                     CompanionColours.SUBTLE, true);
+        }
+    }
+
+    /** One line per squad (its companions together), one per companion in no squad, in the order they first come. */
+    static List<List<Payloads.HudEntry>> lines(List<Payloads.HudEntry> entries) {
+        java.util.Map<Object, List<Payloads.HudEntry>> lines = new java.util.LinkedHashMap<>();
+        for (Payloads.HudEntry entry : entries) {
+            Object key = entry.squad() < 0 ? entry.companionId() : (Object) SquadTag.key(entry.squad());
+            lines.computeIfAbsent(key, k -> new java.util.ArrayList<>()).add(entry);
+        }
+        return List.copyOf(lines.values());
+    }
+
+    /** A squad's line: its colour, its lowest battery, how many are out, and its callsign and state. */
+    private static void squad(GuiGraphicsExtractor g, Font font, List<Payloads.HudEntry> members, int x, int y,
+            boolean minimal, boolean names, boolean highlighted, long time) {
+        int tag = members.get(0).squad();
+        int colour = 0xFF000000 | SquadTag.colour(tag).rgb();
+        int lowest = 100;
+        boolean low = false;
+        for (Payloads.HudEntry member : members) {
+            lowest = Math.min(lowest, member.energyPct());
+            low |= member.has(Payloads.HudEntry.LOW_BATTERY);
+        }
+        String count = Integer.toString(members.size());
+        if (minimal) {
+            g.fill(x + 1, y, x + 11, y + 9, colour);
+            g.text(font, count, x + 6 - font.width(count) / 2, y + 1, CompanionColours.INK, false);
+            g.fill(x, y + 10, x + UiFormat.fill(lowest, 12), y + 12,
+                    lowest <= 25 ? CompanionColours.ENERGY_LOW : CompanionColours.ENERGY_HI);
+            return;
+        }
+        g.fill(x, y, x + (highlighted ? 3 : 2), y + ENTRY_H, colour);
+        g.fill(x + 4, y + 2, x + 12, y + 10, colour);
+        g.text(font, count, x + 8 - font.width(count) / 2, y + 2, CompanionColours.INK, false);
+        Sheet.threeSlice(g, x + 14, y + 3, 24, 0, 64, 64, 6, 2);
+        int fill = UiFormat.fill(lowest, 22);
+        Sheet.blit(g, x + 15, y + 4, fill, 4, fillU(lowest, false), 72, fill, 4, Sheet.WHITE);
+        if (low && time / 10L % 2L == 0L) {
+            Sheet.blit(g, x + 40, y + 2, 224, 240, 8, 8);
+        } else {
+            CompanionMode icon = switch (SquadTag.state(tag)) {
+                case GO -> CompanionMode.GUARD;
+                case HOLD -> CompanionMode.STAY;
+                default -> CompanionMode.FOLLOW;
+            };
+            Sheet.blit(g, x + 40, y + 2, 32 + 8 * icon.ordinal(), 48, 8, 8);
+        }
+        if (names) {
+            String name = Component.translatable("gui.nerocompanion.squads.hud",
+                    Component.translatable(SquadTag.callsign(tag).langKey()),
+                    Component.translatable(SquadTag.state(tag).langKey())).getString();
+            if (font.width(name) > NAME_W) {
+                name = font.plainSubstrByWidth(name, NAME_W - font.width("\u2026")) + "\u2026";
+            }
+            g.fill(x + 58, y + 11, x + 58 + font.width(name), y + 12, 0x80000000);
+            g.text(font, name, x + 58, y + 2, CompanionColours.TITLE, true);
         }
     }
 

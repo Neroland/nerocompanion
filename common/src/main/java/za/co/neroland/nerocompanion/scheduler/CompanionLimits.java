@@ -14,4 +14,10 @@ public record CompanionLimits(
 
     /** Decision 001/003 defaults. */
     public static final CompanionLimits DEFAULTS = new CompanionLimits(4, 16, 32, 64, 10, 96);
+
+    /** The same rules with another limit per player (deploying near a Squad Beacon). */
+    public CompanionLimits withMaxPerPlayer(int max) {
+        return new CompanionLimits(max, this.maxActiveBotsPerChunkRegion, this.throttleDistance, this.sleepDistance,
+                this.lowBatteryPercent, this.returnHomeRange);
+    }
 }

@@ -107,7 +107,7 @@ public abstract class TraitIdleGoal extends Goal {
 
     /** Owner here, awake, not perched, not working, in FOLLOW or STAY. */
     protected boolean calm() {
-        CompanionMode mode = this.companion.mode();
+        CompanionMode mode = this.companion.activeMode();
         return (mode == CompanionMode.FOLLOW || mode == CompanionMode.STAY) && this.companion.ownerHere()
                 && !this.companion.isPerched() && !this.companion.isSleepingCompanion()
                 && !this.companion.isWorking();
@@ -115,7 +115,7 @@ public abstract class TraitIdleGoal extends Goal {
 
     /** Walking is allowed in FOLLOW only (STAY holds its point). */
     protected boolean mayMove() {
-        return this.companion.mode() == CompanionMode.FOLLOW;
+        return this.companion.activeMode() == CompanionMode.FOLLOW;
     }
 
     @Nullable

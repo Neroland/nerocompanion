@@ -23,6 +23,7 @@ import za.co.neroland.nerocompanion.chip.ChipEffects;
 import za.co.neroland.nerocompanion.chip.ChipKinds;
 import za.co.neroland.nerocompanion.config.NeroCompanionConfig;
 import za.co.neroland.nerocompanion.entity.CompanionEntity;
+import za.co.neroland.nerocompanion.entity.CompanionMode;
 import za.co.neroland.nerocompanion.entity.HomePos;
 import za.co.neroland.nerocompanion.entity.type.CompanionType;
 import za.co.neroland.nerocompanion.entity.types.CarryBotEntity;
@@ -31,6 +32,7 @@ import za.co.neroland.nerocompanion.mining.DropRouter;
 import za.co.neroland.nerocompanion.mining.MineRules;
 import za.co.neroland.nerocompanion.mining.StuckTracker;
 import za.co.neroland.nerocompanion.salvage.Salvage;
+import za.co.neroland.nerocompanion.squad.Squads;
 
 /**
  * {@code CARRY}: pick up loose items within the pickup radius and deliver them. A deposit run goes to the bound
@@ -49,11 +51,16 @@ public class CarryGoal extends Goal {
 
     private static final int SCAN_INTERVAL = 10;
     private static final int REPATH_INTERVAL = 10;
+    private static final int MATE_INTERVAL = 40;
+    private static final int MATE_BACKOFF = 600;
     private static final double OTHER_PLAYER_REACH = 1.5D;
     private static final double PICKUP_REACH = 1.75D;
 
     private final CompanionEntity companion;
     private ItemEntity item;
+    /** The squad mate whose load this run fetches. */
+    private CompanionEntity mate;
+    private int nextMateTick;
     private boolean depositing;
     private int nextScanTick;
     private int repathIn;
@@ -99,6 +106,10 @@ public class CarryGoal extends Goal {
             this.depositing = true;
             return true;
         }
+        this.mate = this.findLoadedMate();
+        if (this.mate != null) {
+            return true;
+        }
         if (!this.ownerNear()) {
             return false;
         }
@@ -113,6 +124,9 @@ public class CarryGoal extends Goal {
         }
         if (this.depositing) {
             return true; // a deposit run may leave the leash; it ends at the container
+        }
+        if (this.mate != null) {
+            return this.mate.isAlive() && !this.mate.isRemoved() && this.mate.level() == this.companion.level();
         }
         // The "come here" fast path: a pickup yields to the follow leash the moment the owner is out of it.
         return this.ownerNear() && this.item != null && this.item.isAlive();
@@ -137,6 +151,7 @@ public class CarryGoal extends Goal {
     @Override
     public void stop() {
         this.item = null;
+        this.mate = null;
         this.depositing = false;
         this.companion.getNavigation().stop();
         this.companion.setWorking(false);
@@ -154,6 +169,10 @@ public class CarryGoal extends Goal {
         }
         if (this.depositing) {
             this.deposit(level);
+            return;
+        }
+        if (this.mate != null) {
+            this.fetchFromMate();
             return;
         }
         if (this.item == null || !this.item.isAlive()) {
@@ -178,6 +197,41 @@ public class CarryGoal extends Goal {
             this.item.setItem(left);
         }
         this.item = null;
+    }
+
+    // --- squad hand-over ------------------------------------------------------------------------------
+
+    /** A mining squad mate with half its cargo or more in use, when this Carry Bot has room; else null. */
+    private CompanionEntity findLoadedMate() {
+        if (!(this.companion instanceof CarryBotEntity) || this.companion.tickCount < this.nextMateTick
+                || !CargoOps.hasFreeSlot(this.companion.cargo())) {
+            return null;
+        }
+        this.nextMateTick = this.companion.tickCount + MATE_INTERVAL;
+        for (CompanionEntity other : Squads.matesNear(this.companion, CarryRules.CONTAINER_RANGE)) {
+            if (other.supportsMode(CompanionMode.MINE) && CarryRules.wantsHandOver(
+                    CargoOps.occupied(other.cargo()), other.cargoSlots())) {
+                return other;
+            }
+        }
+        return null;
+    }
+
+    /** Walks to the mate and takes its load over; the items move from one cargo to the other in one step. */
+    private void fetchFromMate() {
+        if (this.companion.position().distanceToSqr(this.mate.position()) > CarryRules.REACH * CarryRules.REACH) {
+            if (this.walkTo(this.mate.position())) {
+                this.mate = null;
+                this.nextMateTick = this.companion.tickCount + MATE_BACKOFF;
+            }
+            return;
+        }
+        CargoOps.handOver(this.mate.cargo(), this.companion.cargo());
+        this.companion.impulse(CompanionEntity.IMPULSE_PICKUP);
+        this.mate = null;
+        if (this.companion instanceof CarryBotEntity carry) {
+            carry.requestDeposit();
+        }
     }
 
     // --- pickups --------------------------------------------------------------------------------------

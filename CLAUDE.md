@@ -14,7 +14,13 @@
   runtime verification is still pending, and nothing is tagged.
 - Mod id: **`nerocompanion`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocompanion`. Author: **Neroland**.
-- Version: **0.15.1** (`mod_version`; Core pin 1.38.1). 0.15.0 adds `demo/NeroCompanionDemoModule`, the exhibit for Core's
+- Version: **0.16.0** (`mod_version`; Core pin 1.38.1). 0.16.0 adds squads (`squad/`): pure `OrderEngine` over `OrderList`
+  (first rule that fits wins, once a second in the scheduler pass), `SquadOrders` (an overlay on one companion; its saved
+  mode is never changed) and the player-keyed store `SquadLedger` (erased, exported, retained with the rest). Rules only
+  choose between existing modes and every action still goes through `authority/`: never add a power there. Callsigns and
+  colours are fixed lists, so no player text is stored; an Order Card holds rules only. Items change bots through
+  `CargoOps.handOver` in one step. Mouse buttons: compare with `InputConstants.MOUSE_BUTTON_*`, whose numbers changed in
+  26.3. 0.15.0 adds `demo/NeroCompanionDemoModule`, the exhibit for Core's
   Nero Mods Demo world (`>=26.3` only). Its companions are ownerless displays whose pose is saved
   (`CompanionDeployer.placeExhibit`, `CompanionEntity.markExhibit`) and its Bay holds ownerless records
   (`CompanionBayBlockEntity.parkExhibit`); neither ever enters the Recovery Ledger. After a change to a companion,

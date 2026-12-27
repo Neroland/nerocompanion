@@ -84,6 +84,8 @@ import za.co.neroland.nerocompanion.scheduler.CompanionLimits;
 import za.co.neroland.nerocompanion.scheduler.CompanionScheduler;
 import za.co.neroland.nerocompanion.scheduler.RegionKey;
 import za.co.neroland.nerocompanion.scheduler.Throttle;
+import za.co.neroland.nerocompanion.squad.OrderAct;
+import za.co.neroland.nerocompanion.squad.SquadOrders;
 
 /**
  * The one companion base entity. Holds owner, type, mode, energy, chips, bond, name, skin, hat,
@@ -195,6 +197,7 @@ public abstract class CompanionEntity extends PathfinderMob {
     private boolean healthPending;
     @Nullable
     private ModeController modeController;
+    private final SquadOrders squadOrders = new SquadOrders(this);
     private Throttle throttle = new Throttle(Throttle.State.FULL, Throttle.Reason.NEAR_OWNER);
     @Nullable
     private ServerPlayer ownerCache;
@@ -572,7 +575,53 @@ public abstract class CompanionEntity extends PathfinderMob {
 
     /** The mode the AI is running: {@link CompanionMode#SLEEP} while the scheduler forces sleep. */
     public CompanionMode effectiveMode() {
-        return this.throttle.sleeping() ? CompanionMode.SLEEP : this.mode;
+        return this.throttle.sleeping() ? CompanionMode.SLEEP : this.activeMode();
+    }
+
+    /** The mode it would run while awake: what its squad orders, else the player-chosen one. */
+    public CompanionMode activeMode() {
+        OrderAct ordered = this.squadOrders.act();
+        return ordered == null ? this.mode : ordered.mode();
+    }
+
+    /** What its squad asks of it (session memory). Server only. */
+    public SquadOrders squadOrders() {
+        return this.squadOrders;
+    }
+
+    /** Bit per {@link OrderAct} it could follow at all (type and chips), whatever its battery says right now. */
+    public int possibleActs() {
+        int bits = 0;
+        for (OrderAct each : OrderAct.values()) {
+            boolean able = each == OrderAct.SLEEP || this.supportsMode(each.mode());
+            if (each == OrderAct.GO_HOME) {
+                able &= this.home.isPresent();
+            } else if (each == OrderAct.UNLOAD) {
+                able &= this instanceof za.co.neroland.nerocompanion.entity.types.CarryBotEntity;
+            }
+            bits |= able ? 1 << each.ordinal() : 0;
+        }
+        return bits;
+    }
+
+    /** Whether it is ordered to its home pad or Bay. */
+    public boolean orderedHome() {
+        return this.squadOrders.act() == OrderAct.GO_HOME;
+    }
+
+    /** Whether its home is in this dimension and in range. */
+    public boolean canGoHome() {
+        return this.level() instanceof ServerLevel server && this.homeReachable(server, NeroCompanionConfig.limits());
+    }
+
+    /** Server: run the scheduler pass on the next tick. */
+    public void requestEvaluation() {
+        this.needsEvaluation = true;
+    }
+
+    /** Its squad's order changed: a new STAY holds the spot it stands on now. */
+    public void orderChanged() {
+        this.stayAnchor = null;
     }
 
     /** The mode shown to clients (synched). */
@@ -645,6 +694,7 @@ public abstract class CompanionEntity extends PathfinderMob {
         if (denial != null) {
             return denial;
         }
+        this.squadOrders.release(); // An order of its own beats the squad's until the next Go or Hold.
         if (newMode != this.mode) {
             this.mode = newMode;
             this.stayAnchor = null;
@@ -979,8 +1029,23 @@ public abstract class CompanionEntity extends PathfinderMob {
         return gates.get(this.mode);
     }
 
-    /** Where STAY holds; set on entering STAY. */
+    /** Server: its mining work ended by itself; go back to following without leaving the squad's orders. */
+    public void workEnded() {
+        if (this.mode == CompanionMode.MINE) {
+            this.mode = CompanionMode.FOLLOW;
+            this.stayAnchor = null;
+            this.ledgerDirty = true;
+        }
+        this.squadOrders.giveUp();
+        this.needsEvaluation = true;
+    }
+
+    /** Where STAY holds; set on entering STAY. Sent home, that is on top of the pad or Bay. */
     public Vec3 stayAnchor() {
+        if (this.orderedHome() && this.home.isPresent()) {
+            BlockPos at = this.home.get().pos();
+            return new Vec3(at.getX() + 0.5D, at.getY() + 1.0D, at.getZ() + 0.5D);
+        }
         if (this.stayAnchor == null) {
             this.stayAnchor = this.position();
         }
@@ -1309,7 +1374,19 @@ public abstract class CompanionEntity extends PathfinderMob {
         Throttle next = CompanionScheduler.evaluate(new CompanionScheduler.Input(this.ownerId != null, online, same,
                 distanceSq, this.isWorking(), this.energy.isEmpty(), low, homeReachable,
                 Salvage.keepsAwake(this, online), hazard), limits);
+        if (!next.sleeping() && next.reason() != Throttle.Reason.SALVAGING
+                && za.co.neroland.nerocompanion.squad.beacon.SquadBeacons.needsBeacon(server, this,
+                        limits.maxCompanionsPerPlayer())) {
+            next = new Throttle(Throttle.State.SLEEP, Throttle.Reason.NO_BEACON);
+            if (owner != null && (previous == null || previous.reason() != Throttle.Reason.NO_BEACON)) {
+                owner.sendSystemMessage(Component.translatable("message.nerocompanion.beacon_sleep",
+                        this.getDisplayName()), true);
+            }
+        }
         this.throttle = next;
+        if (!next.sleeping()) {
+            this.squadOrders.evaluate(server, owner);
+        }
         if (owner != null && next.reason() == Throttle.Reason.HAZARD
                 && (previous == null || previous.reason() != Throttle.Reason.HAZARD)) {
             owner.sendSystemMessage(Component.translatable("message.nerocompanion.radiation_sleep",
@@ -1475,7 +1552,8 @@ public abstract class CompanionEntity extends PathfinderMob {
             modes |= Payloads.HudEntry.modeBits(supported, chip, each);
         }
         return new Payloads.HudEntry(this.companionId, java.util.Optional.of(this.typeId()), this.name.orElse(""),
-                this.mode, this.energy.percent(), Bond.level(this.bondPoints), flags, this.getId(), modes);
+                this.activeMode(), this.energy.percent(), Bond.level(this.bondPoints), flags, this.getId(), modes,
+                za.co.neroland.nerocompanion.squad.SquadTag.of(this));
     }
 
     private boolean homeReachable(ServerLevel server, CompanionLimits limits) {

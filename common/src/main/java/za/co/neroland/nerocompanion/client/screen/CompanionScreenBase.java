@@ -206,7 +206,9 @@ public abstract class CompanionScreenBase<T extends AbstractContainerMenu> exten
         g.fill(x, y, x + w, y + h, edge);
         g.fill(x + 1, y + 1, x + w - 1, y + h - 1, body);
         int colour = !enabled ? CompanionColours.DISABLED_TEXT : CompanionColours.TITLE;
-        String fitted = this.fit(label.getString(), w - 4);
+        String wanted = label.getString();
+        // A single sign (an arrow, + or x) stays readable on the smallest buttons.
+        String fitted = wanted.length() == 1 ? wanted : this.fit(wanted, w - 4);
         this.text(g, fitted, x + (w - this.font.width(fitted)) / 2, y + (h - 8) / 2, colour);
     }
 

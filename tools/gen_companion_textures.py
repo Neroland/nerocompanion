@@ -1107,6 +1107,100 @@ def tex_crank_knob():
     return s
 
 
+def tex_beacon_side():
+    """The whole beacon seen from the side: every side face samples the texels at its own place in the block."""
+    s = Sheet(16, 16)
+    s.hline(3, 4, 10, rgb("STEEL"))                             # hoop rail
+    for x in (3, 7, 8, 12):
+        s.px(x, 4, rgb("NERO_ALLOY"))
+    s.rect(5, 5, 6, 2, rgb("GRAPHITE_4"))                       # upper collar
+    s.hline(5, 5, 6, rgb("G_LIGHT"))
+    s.rect(6, 7, 4, 4, rgb("SHELL"))                            # mast
+    s.vline(6, 7, 4, rgb("SHELL_LT"))
+    s.vline(9, 7, 4, rgb("SHELL_DK"))
+    s.rect(5, 11, 6, 2, rgb("NERO_ALLOY"))                      # lower collar
+    s.hline(5, 12, 6, rgb("TEAL_DIM"))
+    s.rect(3, 13, 10, 2, rgb("GRAPHITE_4"))                     # deck
+    s.hline(3, 13, 10, rgb("TRIM"))
+    for x in (6, 9):
+        s.px(x, 14, rgb("G_DARK"))
+    for x in (2, 11):                                           # feet
+        s.rect(x, 14, 3, 2, rgb("SHELL"))
+        s.hline(x, 14, 3, rgb("SHELL_LT"))
+        s.hline(x, 15, 3, rgb("RUBBER"))
+    return s
+
+
+def tex_beacon_deck():
+    """Seen from above: feet, deck plate and lower collar."""
+    s = Sheet(16, 16)
+    s.rect(2, 2, 12, 12, rgb("SHELL_LT"))
+    s.rect(3, 3, 10, 10, rgb("GRAPHITE"))
+    s.outline(3, 3, 10, 10, rgb("TRIM"))
+    for x, y in ((3, 3), (12, 3), (3, 12), (12, 12)):
+        s.px(x, y, rgb("G_LIGHT"))
+    for k in (5, 10):                                           # panel ticks pointing at the mast
+        s.px(k, 4, rgb("GRAPHITE_4")); s.px(k, 11, rgb("GRAPHITE_4"))
+        s.px(4, k, rgb("GRAPHITE_4")); s.px(11, k, rgb("GRAPHITE_4"))
+    s.rect(5, 5, 6, 6, rgb("NERO_ALLOY"))
+    s.outline(5, 5, 6, 6, rgb("TEAL_DIM"))
+    return s
+
+
+def tex_beacon_hoop():
+    """Seen from above: the hoop rail, the upper collar and the four spokes."""
+    s = Sheet(16, 16)
+    s.rect(3, 3, 10, 10, rgb("STEEL"))
+    s.outline(3, 3, 10, 10, rgb("G_LIGHT"))
+    s.rect(5, 5, 6, 6, rgb("GRAPHITE"))
+    s.outline(5, 5, 6, 6, rgb("GRAPHITE_4"))
+    return s
+
+
+BEACON_LIGHT = {  # state -> (edge, body, core, hot)
+    "dark": ("GRAPHITE", "TEAL_DIM", "TEAL_DIM", "STEEL_DK"),
+    "lit": ("NERO_ALLOY", "COMPANION_TEAL", "TEAL_BRIGHT", "EYE_WHITE"),
+    "peak": ("COMPANION_TEAL", "PLASMA", "TEAL_BRIGHT", "EYE_WHITE"),
+}
+
+
+def tex_beacon_light(state):
+    """
+    The light parts: row 0 is the hoop's side; the ring from 3 to 13 is the hoop from above and the 4x4 inside it the
+    head's top; 4x3 at (0,13) is the head's side; 2x4 at (14,4) is the mast's light slot.
+    """
+    edge, body, core, hot = (rgb(k) for k in BEACON_LIGHT[state])
+    s = Sheet(16, 16)
+    for i in range(16):                                         # hoop side: dashes, so it reads as a signal ring
+        s.px(i, 0, core if i % 4 in (1, 2) else body)
+    s.rect(3, 3, 10, 10, body)                                  # hoop top: dark rim, one bright mark per side
+    s.outline(3, 3, 10, 10, edge)
+    for x, y in ((4, 4), (11, 4), (4, 11), (11, 11)):
+        s.px(x, y, edge)
+    s.rect(7, 4, 2, 1, core)
+    s.rect(7, 11, 2, 1, core)
+    s.rect(4, 7, 1, 2, core)
+    s.rect(11, 7, 1, 2, core)
+    s.rect(6, 6, 4, 4, body)
+    s.outline(6, 6, 4, 4, core)
+    s.rect(7, 7, 2, 2, hot)
+    s.rect(0, 13, 4, 3, body)
+    s.hline(0, 13, 4, core)
+    s.vline(1, 13, 2, hot)
+    s.hline(0, 15, 4, edge)
+    for j in range(4):
+        s.hline(14, 4 + j, 2, core if j % 2 == 0 else body)
+    return s
+
+
+def tex_beacon_lit_strip():
+    """Four frames, 16x64: a slow call pulse."""
+    strip = Sheet(16, 64)
+    for k, state in enumerate(("lit", "lit", "peak", "lit")):
+        strip.blit(tex_beacon_light(state), 0, k * 16)
+    return strip
+
+
 def _face(uv, tex, cull=None):
     f = {"uv": list(uv), "texture": tex}
     if cull:
@@ -1133,6 +1227,54 @@ def model_block_pad(ring_tex):
     ]
     return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout",
             "textures": {"particle": t + "_side", "top": t + "_top", "side": t + "_side", "ring": ring_tex}, "elements": el}
+
+
+def model_block_beacon(light_tex, lit):
+    """Feet, deck, collars, mast, a chamfered hoop on four spokes and the signal head; inside the block's shape."""
+    t = f"{MOD}:block/squad_beacon"
+
+    def box(x0, y0, z0, x1, y1, z1, top="#deck", side="#side", bottom="#deck", skip=()):
+        faces_ = {
+            "down": _face((x0, z0, x1, z1), bottom, "down" if y0 == 0 else None),
+            "up": _face((x0, z0, x1, z1), top),
+            "north": _face((x0, 16 - y1, x1, 16 - y0), side), "south": _face((x0, 16 - y1, x1, 16 - y0), side),
+            "west": _face((z0, 16 - y1, z1, 16 - y0), side), "east": _face((z0, 16 - y1, z1, 16 - y0), side)}
+        return {"from": [x0, y0, z0], "to": [x1, y1, z1],
+                "faces": {k: v for k, v in faces_.items() if k not in skip}}
+
+    def light(x0, y0, z0, x1, y1, z1, side_uv, top_uv, skip=("down",)):
+        el_ = {"from": [x0, y0, z0], "to": [x1, y1, z1]}
+        if lit:
+            el_["shade"] = False
+            el_["light_emission"] = 15                          # read from 1.21.2 on, ignored below
+        el_["faces"] = {d: _face(top_uv if d in ("up", "down") else side_uv(d), "#light")
+                        for d in ("down", "up", "north", "south", "west", "east") if d not in skip}
+        return el_
+
+    el = [box(x, 0, z, x + 3, 2, z + 3) for x in (2, 11) for z in (2, 11)]
+    el.append(box(3, 1, 3, 13, 3, 13))
+    el.append(box(5, 3, 5, 11, 5, 11, skip=("down",)))
+    el.append(box(6, 5, 6, 10, 9, 10, skip=("down", "up")))
+    el.append(box(5, 9, 5, 11, 11, 11, top="#hoop"))
+    # the mast's light slot, one thin plate per side
+    slot = (14, 4, 16, 8)
+    for x0, z0, x1, z1, keep in ((7, 5.9, 9, 6, "north"), (7, 10, 9, 10.1, "south"), (5.9, 7, 6, 9, "west"),
+                                 (10, 7, 10.1, 9, "east")):
+        el.append(light(x0, 5, z0, x1, 9, z1, lambda d: slot, slot,
+                        skip=tuple(d for d in ("down", "up", "north", "south", "west", "east") if d != keep)))
+    # hoop: four bars and four chamfer posts, a rail below and the light above it
+    bars = [(5, 3, 11, 5), (5, 11, 11, 13), (3, 5, 5, 11), (11, 5, 13, 11), (4, 4, 5, 5), (11, 4, 12, 5), (4, 11, 5, 12),
+            (11, 11, 12, 12)]
+    for x0, z0, x1, z1 in bars:
+        el.append(box(x0, 11, z0, x1, 12, z1, top="#hoop", bottom="#hoop"))
+        along_x = lambda d, a=x0, b=x1, c=z0, e=z1: (a, 0, b, 1) if d in ("north", "south") else (c, 0, e, 1)
+        el.append(light(x0, 12, z0, x1, 13, z1, along_x, (x0, z0, x1, z1)))
+    for x0, z0, x1, z1 in ((7, 5, 9, 6), (7, 10, 9, 11), (5, 7, 6, 9), (10, 7, 11, 9)):   # spokes
+        el.append(box(x0, 11, z0, x1, 12, z1, top="#hoop", bottom="#hoop", skip=("down",)))
+    el.append(light(6, 11, 6, 10, 14, 10, lambda d: (0, 13, 4, 16), (6, 6, 10, 10)))
+    return {"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": {
+        "particle": t + "_deck", "deck": t + "_deck", "side": t + "_side", "hoop": t + "_hoop", "light": light_tex},
+        "elements": el}
 
 
 def model_block_crank(cranking):
@@ -1262,6 +1404,26 @@ def item_chip(item=None):
         s.px(x + 8 - p * 2, y + 7, band_col)                     # pips, right-aligned under the band
     if tier == 3:
         s.px(x + 2, y, rgb("EYE_WHITE"))
+    return s
+
+
+def item_order_card():
+    """The Order Card: a pale punched data card, one coloured rule line per order; nothing like the dark chip slab."""
+    s = Sheet(16, 16)
+    x, y, w, h = 1, 3, 14, 10
+    s.rect(x, y, w, h, rgb("SHELL_LT"))
+    s.hline(x + 1, y + 1, w - 2, rgb("EYE_WHITE"))
+    s.hline(x + 1, y + h - 2, w - 2, rgb("SHELL"))
+    s.outline(x, y, w, h, rgb("STEEL_DK"))
+    s.rect(x + w - 3, y, 3, 3, CLEAR)                           # clipped corner
+    for k in range(3):
+        s.px(x + w - 3 + k, y + 1 + k, rgb("STEEL_DK"))
+        s.px(x + w - 4 + k, y + k, rgb("STEEL_DK"))
+    for j, (col, n) in enumerate((("VIOLET", 6), ("WARN_AMBER", 7), ("NERO_ALLOY", 5))):
+        s.px(x + 2, y + 2 + j * 2, rgb("GLASS"))
+        s.hline(x + 4, y + 2 + j * 2, n, rgb(col))
+    for k in (2, 4, 5, 7, 9, 10):                               # punched feed holes
+        s.px(x + k, y + h - 2, rgb("GLASS"))
     return s
 
 
@@ -1521,6 +1683,12 @@ def build():
     out[B + "hand_crank_handle.png.mcmeta"] = jsonb({"animation": {"frametime": 2}})
     out[B + "hand_crank_contact_glow.png"] = tex_crank_contact_glow().png_bytes()
     out[B + "hand_crank_knob.png"] = tex_crank_knob().png_bytes()
+    out[B + "squad_beacon_side.png"] = tex_beacon_side().png_bytes()
+    out[B + "squad_beacon_deck.png"] = tex_beacon_deck().png_bytes()
+    out[B + "squad_beacon_hoop.png"] = tex_beacon_hoop().png_bytes()
+    out[B + "squad_beacon_light.png"] = tex_beacon_light("dark").png_bytes()
+    out[B + "squad_beacon_light_active.png"] = tex_beacon_lit_strip().png_bytes()
+    out[B + "squad_beacon_light_active.png.mcmeta"] = jsonb({"animation": {"frametime": 10, "interpolate": True}})
     M = f"{A}models/block/"
     out[M + "charging_pad.json"] = jsonb(model_block_pad(f"{MOD}:block/charging_pad_ring_dim"))
     out[M + "charging_pad_powered.json"] = jsonb(model_block_pad(f"{MOD}:block/charging_pad_ring_glow"))
@@ -1528,6 +1696,11 @@ def build():
     out[M + "companion_bay.json"] = jsonb(model_block_bay())
     out[M + "hand_crank_charger.json"] = jsonb(model_block_crank(False))
     out[M + "hand_crank_charger_cranking.json"] = jsonb(model_block_crank(True))
+    out[M + "squad_beacon.json"] = jsonb(model_block_beacon(f"{MOD}:block/squad_beacon_light", False))
+    out[M + "squad_beacon_active.json"] = jsonb(model_block_beacon(f"{MOD}:block/squad_beacon_light_active", True))
+    out[f"{A}blockstates/squad_beacon.json"] = jsonb({"variants": {
+        "active=false": {"model": f"{MOD}:block/squad_beacon"},
+        "active=true": {"model": f"{MOD}:block/squad_beacon_active"}}})
     out[f"{A}blockstates/charging_pad.json"] = jsonb({"variants": {
         "charging=false,powered=false": {"model": f"{MOD}:block/charging_pad"},
         "charging=false,powered=true": {"model": f"{MOD}:block/charging_pad_powered"},
@@ -1553,6 +1726,7 @@ def build():
         items = [f"{kind}_chip_{n}" for n in range(1, tiers + 1)] if tiers > 1 else [f"{kind}_chip"]
         for item in items:
             out[I + f"{item}.png"] = item_chip(item.replace("_chip", "")).png_bytes()
+    out[I + "order_card.png"] = item_order_card().png_bytes()
     out[I + "hazard_decal.png"] = item_hazard_decal().png_bytes()
 
     # gui, particles

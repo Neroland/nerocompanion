@@ -9,6 +9,7 @@ import za.co.neroland.nerocompanion.client.screen.RemoteRadialScreen;
 import za.co.neroland.nerocompanion.entity.CompanionEntity;
 import za.co.neroland.nerocompanion.item.RemoteItem;
 import za.co.neroland.nerocompanion.network.payload.Payloads;
+import za.co.neroland.nerocompanion.network.payload.SquadPayloads;
 import za.co.neroland.nerocompanion.platform.Services;
 
 /**
@@ -53,6 +54,10 @@ public final class CompanionClient implements ClientBridge {
         }
         while (ClientKeys.HUD_TOGGLE.consumeClick()) {
             ClientState.toggleHud();
+        }
+        while (ClientKeys.OPEN_SQUADS.consumeClick()) {
+            Services.NETWORK.sendToServer(new SquadPayloads.SquadEdit(SquadPayloads.Op.OPEN, 0, 0, 0,
+                    java.util.Optional.empty()));
         }
         while (ClientKeys.OPEN_COMPANION.consumeClick()) {
             java.util.UUID target = targetUnderCrosshair();
@@ -122,6 +127,11 @@ public final class CompanionClient implements ClientBridge {
     @Override
     public void onScoutMarks(Payloads.ScoutMarks payload) {
         ClientHooks.scoutMarks(payload);
+    }
+
+    @Override
+    public void onSquadSnapshot(SquadPayloads.SquadSnapshot payload) {
+        ClientState.setSquads(payload);
     }
 
     @Override

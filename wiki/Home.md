@@ -6,7 +6,7 @@ Use Neroland Core 1.38.1 or newer (below 2.0) for the same Minecraft version and
 
 
 Personal drones, helper bots and a scrap pet for the Neroland sci-fi Minecraft mods. Built on **Neroland Core**.
-Version `0.15.1`.
+Version `0.16.0`.
 
 ## Start here
 
@@ -19,6 +19,7 @@ Version `0.15.1`.
 - [Helper Drone](Helper-Drone.md) · [Scout Drone](Scout-Drone.md) · [Mining Bot](Mining-Bot.md) ·
   [Carry Bot](Carry-Bot.md) · [Repair Bot](Repair-Bot.md) · [Combat Bot](Combat-Bot.md) · [Scrapling](Scrapling.md)
 - [Modes](Modes.md) - Follow, Stay, Guard, Mine, Carry, Repair, Scout, Sleep
+- [Squads & Orders](Squads-and-Orders.md) - group companions and let them follow a list of orders
 - [Chips](Chips.md) - every chip, its recipe and effect
 - [Charging & Bays](Charging-and-Bays.md) - Hand Crank, Charging Pad, Companion Bay
 - [Recovery & Death Salvage](Recovery-and-Death-Salvage.md) - lost companions and getting your things back

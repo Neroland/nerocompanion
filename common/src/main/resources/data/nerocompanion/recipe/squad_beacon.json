@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass_pane",
+    "T": "minecraft:redstone_torch",
+    "I": "minecraft:iron_ingot",
+    "R": "nerocompanion:remote",
+    "P": "nerocompanion:charging_pad",
+    "B": "minecraft:iron_block"
+  },
+  "pattern": [
+    "GTG",
+    "IRI",
+    "PBP"
+  ],
+  "result": {
+    "id": "nerocompanion:squad_beacon",
+    "count": 1
+  }
+}

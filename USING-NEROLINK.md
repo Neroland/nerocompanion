@@ -17,6 +17,7 @@ try/catch, so a link problem never stops the mod loading.
 | `roster` | `{asOf, companions:[...]}`. Per companion: `id` (the companion id, never the entity UUID), `type` (`drone`, `bot` or `pet`), `chassis` (e.g. `nerocompanion:mining_bot`), `name`, `skin`, `hat`, `mode`, `supportedModes`, `charge` (percent) and `chargeMax` (100), `bond` (0-4), `home` (`bay`, `pad` or `none`), `parked`, `lost`, `dimension` (display name) and `areaHint` (`near_you`, `at_home`, `away` or `unknown`). Includes parked and lost companions. |
 | `salvage` | `{held, count, expiresAt}`: whether a companion holds your death drops, how many items and when the hold ends. No item list. |
 | `bay` | `{bays:[{index, slots:[{companionId, type, chassis, name, charge}]}]}`: the Companion Bays your companions call home, numbered 1..n. No positions. |
+| `squads` | `{asOf, squads:[...]}`, oldest first. Per squad: `id` (a small number, unique for that player), `callsign` (`orion`, `vega`, `nova`, `atlas`, `comet`, `pulsar`, `quasar`, `zenith`), `colour` (`cyan`, `amber`, `green`, `red`, `violet`, `blue`, `pink`, `white`), `state` (`standby`, `go`, `hold`), `companions` (companion ids, as in `roster`) and `orders:[{when, value?, do}]`, read from the top. `when` is `always`, `battery_below` (with `value`, a percentage), `cargo_full`, `owner_hurt`, `enemy_near`, `daytime`, `night` or `job_finished`; `do` is `follow`, `stay`, `go_home`, `guard`, `mine`, `carry`, `unload`, `repair`, `scout` or `sleep`. Empty while the server has squads switched off. Since 0.16.0; the schema version is still 1. |
 
 Names are the stored, already filtered names. A player who hid their companions' names from others still sees
 them here, because it is their own data. The roster is not pushed as live updates; the app polls it.
@@ -36,6 +37,14 @@ Every action checks that the companion belongs to the requester. At most **10 ac
 shared with the in-game action limit. Refusals carry a short reason token, for example `not_owner`, `not_live`,
 `not_lost`, `not_loaded`, `no_bay`, `owner_offline`, `rate_limited`, `unknown_mode`, `filtered`, `same_name` or
 `reclaim_cost`.
+
+## Action `squad`
+
+Since 0.16.0. Body: `{requestId, squad, op}`, at most 2 KiB. `squad` is the `id` from the `squads` section; `op` is `go`,
+`hold` or `standby`, the same as the buttons on the Squad screen. The owner must be online. Answer: `{squad, op, result}`
+with `result` `done`. Shares the ten actions a minute above. A squad that is not the requester's answers `not_owner`, the
+same as one that does not exist; other refusals are `bad_squad`, `unknown_op`, `owner_offline` and `rate_limited`. Orders
+and members are changed in game only.
 
 ## Events and push
 

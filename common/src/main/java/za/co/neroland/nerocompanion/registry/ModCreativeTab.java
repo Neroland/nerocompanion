@@ -47,6 +47,8 @@ public final class ModCreativeTab {
                         accept(output::accept, ModItems.REMOTE);
                         accept(output::accept, ModItems.CHARGING_PAD);
                         accept(output::accept, ModItems.COMPANION_BAY);
+                        accept(output::accept, ModItems.SQUAD_BEACON);
+                        accept(output::accept, ModItems.ORDER_CARD);
                         accept(output::accept, ModItems.HAND_CRANK_CHARGER);
                         accept(output::accept, ModItems.FETCH_BALL);
                         accept(output::accept, ModItems.BLANK_CHIP);

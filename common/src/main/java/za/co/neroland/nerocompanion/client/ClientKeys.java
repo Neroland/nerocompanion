@@ -9,7 +9,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 //?}
 
-/** NeroCompanion's key mappings: open the companion screen (K) and show / hide the strip (unbound). Client only. */
+/** NeroCompanion's key mappings: open the companion screen (K), the squads (O) and show / hide the strip (unbound). Client only. */
 public final class ClientKeys {
 
     //? if >=1.21.9 {
@@ -21,6 +21,8 @@ public final class ClientKeys {
 
     public static final KeyMapping OPEN_COMPANION =
             new KeyMapping("key.nerocompanion.open_companion", InputConstants.KEY_K, CATEGORY);
+    public static final KeyMapping OPEN_SQUADS =
+            new KeyMapping("key.nerocompanion.open_squads", InputConstants.KEY_N, CATEGORY);
     public static final KeyMapping HUD_TOGGLE =
             new KeyMapping("key.nerocompanion.hud_toggle", InputConstants.UNKNOWN.getValue(), CATEGORY);
 
@@ -28,6 +30,6 @@ public final class ClientKeys {
     }
 
     public static List<KeyMapping> all() {
-        return List.of(OPEN_COMPANION, HUD_TOGGLE);
+        return List.of(OPEN_COMPANION, OPEN_SQUADS, HUD_TOGGLE);
     }
 }

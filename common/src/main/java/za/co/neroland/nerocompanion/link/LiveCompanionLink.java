@@ -20,6 +20,7 @@ import za.co.neroland.nerolandcore.economy.CurrencyApi;
 import za.co.neroland.nerocompanion.NeroCompanionCommon;
 import za.co.neroland.nerocompanion.charge.ChargingPadBlockEntity;
 import za.co.neroland.nerocompanion.charge.CompanionBayBlockEntity;
+import za.co.neroland.nerocompanion.config.NeroCompanionConfig;
 import za.co.neroland.nerocompanion.entity.CompanionEntity;
 import za.co.neroland.nerocompanion.entity.CompanionMode;
 import za.co.neroland.nerocompanion.entity.CompanionRecord;
@@ -35,6 +36,10 @@ import za.co.neroland.nerocompanion.recovery.LedgerEntry.State;
 import za.co.neroland.nerocompanion.recovery.Recovery;
 import za.co.neroland.nerocompanion.salvage.Salvage;
 import za.co.neroland.nerocompanion.salvage.SalvageHold;
+import za.co.neroland.nerocompanion.squad.Squad;
+import za.co.neroland.nerocompanion.squad.SquadLedger;
+import za.co.neroland.nerocompanion.squad.SquadState;
+import za.co.neroland.nerocompanion.squad.Squads;
 
 /**
  * The link module over the running server: the {@link CompanionLinkView} the sections read and the
@@ -75,7 +80,7 @@ final class LiveCompanionLink implements CompanionLinkView, CompanionLinkActions
                 modes.add(mode); // chassis modes plus those an installed chip unlocks
             }
         }
-        return Optional.of(new Live(companion.mode(), companion.energy().percent(), Recovery.at(companion),
+        return Optional.of(new Live(companion.activeMode(), companion.energy().percent(), Recovery.at(companion),
                 companion.companionName(), companion.bondPoints(), companion.skin(), companion.hat(),
                 companion.home(), modes));
     }
@@ -144,6 +149,22 @@ final class LiveCompanionLink implements CompanionLinkView, CompanionLinkActions
     // =================================================================================================
     // Ops
     // =================================================================================================
+
+    @Override
+    public List<Squad> squads(UUID owner) {
+        return NeroCompanionConfig.squads().enabled() ? SquadLedger.book(this.server).of(owner) : List.of();
+    }
+
+    @Override
+    public boolean hasSquad(UUID owner, int squad) {
+        return NeroCompanionConfig.squads().enabled() && SquadLedger.book(this.server).squad(owner, squad).isPresent();
+    }
+
+    @Override
+    public CompanionLinkActions.Outcome setSquad(UUID owner, int squad, SquadState state) {
+        return Squads.setState(this.server, owner, squad, state) ? CompanionLinkActions.Outcome.done()
+                : CompanionLinkActions.Outcome.refuse("gone");
+    }
 
     @Override
     public Optional<LedgerEntry> entry(UUID companionId) {
