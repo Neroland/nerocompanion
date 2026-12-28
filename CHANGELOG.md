@@ -5,10 +5,14 @@ All notable changes to **NeroCompanion** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.17.0] - 2026-12-28
 
 ### Changed
 
+- The Charging Pad, Companion Bay, Hand Crank Charger and Squad Beacon have new, slightly brighter shading. Every block keeps its own colours.
+  The Charging Pad's lit ring, the Companion Bay's status lights and the Hand Crank Charger's contact light are unchanged.
+- Requires Neroland Core 1.39.2.
+- For contributors: block textures are finished by `tools/neroland_style.py` (`--check` verifies them).
 - For contributors: the Run, Debug and Server tasks in the workspace now build the Neroland mods they need before the game
   starts, through `tools/launch.py`, and the Fabric jars Gradle asks for whichever loader you start. They also cover
   Minecraft 26.4.1.
