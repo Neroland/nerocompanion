@@ -3,7 +3,8 @@
 
 Cross-references everything the Java registers against the resources it needs, and checks the resource tree:
 
-* the texture and sound generators' ``--check`` (no drift between the generators and the files on disk);
+* the texture and sound generators' ``--check`` (no drift between the generators and the files on disk) and the
+  block style's ``--check`` (every block texture is finished);
 * every registered entity, item, block, sound event and particle has its model / texture / blockstate / lang /
   subtitle; every shipped skin and hat has its textures (per type it allows), name, and a hat model;
 * every JSON file under ``common/src/main/resources`` parses, and ``lang/en_us.json`` keys are sorted;
@@ -12,7 +13,7 @@ Cross-references everything the Java registers against the resources it needs, a
 Usage::
 
     python3 tools/check_companion_assets.py            # all checks; exit 1 on any problem
-    python3 tools/check_companion_assets.py --no-gen   # skip the two generator --check runs (no numpy/Pillow)
+    python3 tools/check_companion_assets.py --no-gen   # skip the generator and block style --check runs (no numpy/Pillow)
 
 Registered ids are read from the Java source (the registries, ``ChipKinds``, ``ModSounds``, ``ModParticles``,
 ``CompanionGeometry``), so a new registration without its assets fails here before it reaches a client.
@@ -330,8 +331,8 @@ def check_private():
 
 
 def run_generators():
-    for script in ("gen_companion_textures.py", "gen_companion_sounds.py"):
-        result = subprocess.run([sys.executable, os.path.join(ROOT, "tools", script), "--check"],
+    for script in ("gen_companion_textures.py", "gen_companion_sounds.py", "neroland_style.py"):
+        result = subprocess.run([sys.executable, "-B", os.path.join(ROOT, "tools", script), "--check"],
                                 capture_output=True, text=True, cwd=ROOT)
         if result.returncode != 0:
             tail = (result.stdout + result.stderr).strip().splitlines()[-3:]
@@ -340,7 +341,7 @@ def run_generators():
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--no-gen", action="store_true", help="skip the generators' --check runs")
+    ap.add_argument("--no-gen", action="store_true", help="skip the generator and block style --check runs")
     args = ap.parse_args(argv)
     if not args.no_gen:
         run_generators()

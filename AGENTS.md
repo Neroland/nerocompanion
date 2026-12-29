@@ -14,7 +14,8 @@
   runtime verification is still pending, and nothing is tagged.
 - Mod id: **`nerocompanion`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocompanion`. Author: **Neroland**.
-- Version: **0.16.0** (`mod_version`; Core pin 1.38.1). 0.16.0 adds squads (`squad/`): pure `OrderEngine` over `OrderList`
+- Version: **0.17.0** (`mod_version`; Core pin 1.39.2). 0.17.0 gives block textures the Neroland block
+  style. 0.16.0 adds squads (`squad/`): pure `OrderEngine` over `OrderList`
   (first rule that fits wins, once a second in the scheduler pass), `SquadOrders` (an overlay on one companion; its saved
   mode is never changed) and the player-keyed store `SquadLedger` (erased, exported, retained with the rest). Rules only
   choose between existing modes and every action still goes through `authority/`: never add a power there. Callsigns and
@@ -74,6 +75,9 @@
 
 - **Resources are HAND-AUTHORED in `common/src/main/resources`** — the multiloader does not run datagen.
   Validate JSON after edits.
+- **Block textures are finished by `tools/neroland_style.py`** (`save_block` in a generator, `--check` to verify; the
+  same file in every mod, never edit it here). It keeps every pixel's colour and only changes shading, and leaves natural
+  blocks and glow layers (`_glow`) as drawn. Never run a hue change over a block.
 - **Platform seams via ServiceLoader (no Architectury).** Put loader-agnostic code in `common/`; ship one
   impl per loader plus a `META-INF/services` entry. Keep `common/` free of `net.neoforged.*` /
   `net.fabricmc.*` / `net.minecraftforge.*` imports.

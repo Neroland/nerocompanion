@@ -10,7 +10,8 @@ Usage:
     python3 tools/gen_companion_textures.py --geometry # print the cuboid tables (markdown) and exit
 
 Pixel art only: no anti-aliasing, no gradients wider than three steps, no letters or numbers (the sleep Z is the
-one exception). Entity sheets follow the vanilla box UV layout (top | bottom over right | front | left | back),
+one exception). Block textures are finished by tools/neroland_style.py, which changes only the shading and marks the file.
+Entity sheets follow the vanilla box UV layout (top | bottom over right | front | left | back),
 so every cube listed in the geometry tables maps 1:1 onto the islands painted here. The widget sheet
 (textures/gui/companion_widgets.png) is NOT produced by this script and is left untouched.
 """
@@ -20,9 +21,12 @@ import json
 import os
 import random
 import sys
+import tempfile
 
 import numpy as np
 from PIL import Image
+
+from neroland_style import save_block
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "common", "src", "main", "resources")
@@ -1611,6 +1615,17 @@ def gen_item_model(tex):
     return jsonb({"parent": "minecraft:item/generated", "textures": {"layer0": f"{MOD}:item/{tex}"}})
 
 
+def finish_blocks(out):
+    """Replace every block texture in `out` with its finished, marked version (tools/neroland_style.py)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for rel in out:
+            if "/textures/block/" in rel and rel.endswith(".png"):
+                path = os.path.join(tmp, os.path.basename(rel))
+                save_block(Image.open(io.BytesIO(out[rel])), path, MOD)
+                with open(path, "rb") as fh:
+                    out[rel] = fh.read()
+
+
 def build():
     """Return {relative path under resources/: bytes} for everything this script owns."""
     check_geometry()
@@ -1737,6 +1752,7 @@ def build():
         for k in range(n):
             out[f"{A}textures/particle/{pid}_{k}.png"] = frames[f"{pid}_{k}"].png_bytes()
         out[f"{A}particles/{pid}.json"] = jsonb({"textures": [f"{MOD}:{pid}_{k}" for k in range(n)]})
+    finish_blocks(out)
     return out
 
 
