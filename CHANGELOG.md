@@ -5,6 +5,19 @@ All notable changes to **NeroCompanion** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.1] - 2026-12-30
+
+### Fixed
+
+- Pressing the Squad screen key on a server without NeroCompanion no longer crashes the game on NeoForge.
+- Crash reports no longer blame NeroCompanion when another mod stops the game from loading.
+
+### Changed
+
+- Requires Neroland Core 1.41.1.
+- Builds against NeroEconomy 0.16.0, NeroSpace 2.25.0, NeroFactions 0.16.0, NeroColonies 1.12.0, NeroLogistics 0.21.0,
+  NeroSecurity 0.19.0, NeoForge 21.1.269 and the latest Forge versions.
+
 ## [0.17.0] - 2026-12-28
 
 ### Changed

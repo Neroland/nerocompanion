@@ -14,7 +14,7 @@
   runtime verification is still pending, and nothing is tagged.
 - Mod id: **`nerocompanion`** (matches the registry namespace + every loader manifest). Package root:
   `za.co.neroland.nerocompanion`. Author: **Neroland**.
-- Version: **0.17.0** (`mod_version`; Core pin 1.39.2). 0.17.0 gives block textures the Neroland block
+- Version: **0.17.1** (`mod_version`; Core pin 1.41.1). 0.17.0 gives block textures the Neroland block
   style. 0.16.0 adds squads (`squad/`): pure `OrderEngine` over `OrderList`
   (first rule that fits wins, once a second in the scheduler pass), `SquadOrders` (an overlay on one companion; its saved
   mode is never changed) and the player-keyed store `SquadLedger` (erased, exported, retained with the rest). Rules only
@@ -81,6 +81,8 @@
 - **Platform seams via ServiceLoader (no Architectury).** Put loader-agnostic code in `common/`; ship one
   impl per loader plus a `META-INF/services` entry. Keep `common/` free of `net.neoforged.*` /
   `net.fabricmc.*` / `net.minecraftforge.*` imports.
+- **Client sends.** NeoForge throws when a payload goes to a server without the mod. `sendToServer` on NeoForge checks
+  `hasChannel` first (0.17.1, MC-NEROSPACE-1H), because keys work on any server; keep that check.
 - Loader entry points: `NeroCompanionFabric` (+ `NeroCompanionFabricClient`), `NeroCompanionForge`,
   `NeroCompanionNeoForge` — each calls `NeroCompanionCommon.init()` during construction.
 - NeoForge/Forge debug tasks use `-PnerocompanionDebug`; Fabric Loom honours Gradle `--debug-jvm`.
