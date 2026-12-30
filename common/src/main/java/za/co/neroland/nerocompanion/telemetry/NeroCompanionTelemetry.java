@@ -28,6 +28,7 @@ import io.sentry.protocol.SentryException;
 import io.sentry.protocol.SentryStackFrame;
 import io.sentry.protocol.SentryStackTrace;
 
+import za.co.neroland.nerolandcore.telemetry.RegistrationKnockOn;
 import za.co.neroland.nerocompanion.NeroCompanionCommon;
 import za.co.neroland.nerocompanion.config.NeroCompanionConfig;
 import za.co.neroland.nerocompanion.platform.Services;
@@ -197,7 +198,8 @@ public final class NeroCompanionTelemetry {
         // Performance: sample a small fraction of traced operations. Timing data only — no
         // personal data in a transaction.
         options.setTracesSampleRate(0.05D);
-        options.setBeforeSend((event, hint) -> ForeignMixinFailure.matches(event) ? null : filterAndScrub(event));
+        options.setBeforeSend((event, hint) -> ForeignMixinFailure.matches(event)
+                || RegistrationKnockOn.matches(event.getThrowable()) ? null : filterAndScrub(event));
         // Our own client and scopes (no global init), so other mods' telemetry is untouched.
         options.setEnableShutdownHook(false);
         IScopes own = isolatedScopes(options, "nerocompanion");
