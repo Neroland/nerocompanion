@@ -1,7 +1,7 @@
 # Colony Robot Workshop
 
 The **Robot Workshop** is a building for [NeroColonies](https://www.curseforge.com/minecraft/mc-mods/nerocolonies).
-Its Mechanic mends damaged companions, and its Charging Pads fill their batteries. It needs NeroColonies 1.15.0 or
+Its Mechanic mends damaged companions, and its Charging Pads fill their batteries. It needs NeroColonies 2.0.0 or
 later. Without NeroColonies nothing changes: the building is only data, and NeroCompanion gets no new block or item
 from it.
 

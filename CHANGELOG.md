@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- The **Robot Workshop** for NeroColonies 1.15.0 and later: a garage with a robot's face in three levels. Its Mechanic mends
+- The **Robot Workshop** for NeroColonies 2.0.0 and later: a garage with a robot's face in three levels. Its Mechanic mends
   companions and iron golems with the colony's iron, and its Charging Pads run on the colony's shared power.
 
 ### Changed
