@@ -786,5 +786,8 @@
   "trait.nerocompanion.loyal": "Loyal",
   "trait.nerocompanion.showoff": "Show-off",
   "trait.nerocompanion.shy": "Shy",
-  "trait.nerocompanion.sleepy": "Sleepy"
+  "trait.nerocompanion.sleepy": "Sleepy",
+  "blueprint.nerocompanion.robot_workshop_1": "Robot Workshop I",
+  "blueprint.nerocompanion.robot_workshop_2": "Robot Workshop II",
+  "blueprint.nerocompanion.robot_workshop_3": "Robot Workshop III"
 }

@@ -1,0 +1,9 @@
+{
+  "buildings": [
+    "nerocompanion:robot_workshop_1",
+    "nerocompanion:robot_workshop_2",
+    "nerocompanion:robot_workshop_3"
+  ],
+  "kind": "robots",
+  "material": {"tag": "c:ingots/iron", "count": 1}
+}

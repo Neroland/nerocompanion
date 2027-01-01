@@ -6,7 +6,7 @@ Use Neroland Core 1.41.1 or newer (below 2.0) for the same Minecraft version and
 
 
 Personal drones, helper bots and a scrap pet for the Neroland sci-fi Minecraft mods. Built on **Neroland Core**.
-Version `0.17.1`.
+Version `0.18.0`.
 
 ## Start here
 
@@ -22,6 +22,7 @@ Version `0.17.1`.
 - [Squads & Orders](Squads-and-Orders.md) - group companions and let them follow a list of orders
 - [Chips](Chips.md) - every chip, its recipe and effect
 - [Charging & Bays](Charging-and-Bays.md) - Hand Crank, Charging Pad, Companion Bay
+- [Colony Robot Workshop](Colony-Robot-Workshop.md) - a building for NeroColonies that charges and mends companions
 - [Recovery & Death Salvage](Recovery-and-Death-Salvage.md) - lost companions and getting your things back
 - [Bond & Personality](Bond-and-Personality.md) - traits, chatter, bond levels, perching
 - [Skins & Hats](Skins-and-Hats.md) - every look and how to unlock it

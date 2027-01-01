@@ -2,7 +2,7 @@
 
 > Part of the Neroland sci-fi Minecraft mod ecosystem, built on **Neroland Core**.
 
-**Version `0.17.1`.** Personal drones, helper bots and a scrap pet that follow you, work for you and grow
+**Version `0.18.0`.** Personal drones, helper bots and a scrap pet that follow you, work for you and grow
 attached to you. Player documentation lives in the [wiki](wiki/Home.md); this file describes what the source does.
 
 Fabric supports Minecraft 1.20 through 1.20.6. Forge supports 1.20 through 1.20.4 and 1.20.6. NeoForge supports 1.20.2 through 1.20.6, with the Forge jar for legacy NeoForge 1.20.1.

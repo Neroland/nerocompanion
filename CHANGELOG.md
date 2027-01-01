@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.0] - 2027-01-01
+
+### Added
+
+- The **Robot Workshop** for NeroColonies 1.15.0 and later: a garage with a robot's face in three levels. Its Mechanic mends
+  companions and iron golems with the colony's iron, and its Charging Pads run on the colony's shared power.
+
+### Changed
+
+- Builds against Nerospace 2.25.3 and NeoForge 26.4.1.9-beta on Minecraft 26.4.1.
+
 ### Fixed
 
 - For contributors: `tools/launch.py`, which the Run, Debug and Server tasks use, also starts on Python 3.8.

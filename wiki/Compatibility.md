@@ -9,7 +9,7 @@ something when it is installed and nothing breaks when it is not.
 | **Nerotech**, **NeroPower** | Their generators and cables charge Pads and Bays like any energy source |
 | **NeroLogistics** | A Carry or Mining Bot can be bound to a network drive bay and delivers into it |
 | **NeroEconomy** | Shop looks can be bought in the Skin Studio and stay unlocked; servers can charge credits for reclaiming. See [NeroEconomy integration](NeroEconomy-Integration.md) |
-| **NeroColonies** | Companions never break, place, open, enter or attack inside a colony where their owner may not build |
+| **NeroColonies** | Companions never break, place, open, enter or attack inside a colony where their owner may not build. A colony can build the [Robot Workshop](Colony-Robot-Workshop.md), which charges and mends companions |
 | **NeroSecurity** | Companions never open, break or enter a secured device their owner may not use |
 | **NeroFactions** (0.7.0-beta.1 or later) | A Combat Bot never attacks a member of its owner's faction |
 | **NeroCreatures** | Taming a creature counts for the *Pet Adopted* quest |
