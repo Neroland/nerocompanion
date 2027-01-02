@@ -34,6 +34,7 @@ All of these are optional.
 - **[Nerospace](https://www.curseforge.com/minecraft/mc-mods/nerospace)**: flying companions move faster on light worlds, and a chip helps them cope with radiation.
 - **[NeroLogistics](https://www.curseforge.com/minecraft/mc-mods/nerologistics)**: companions can deliver straight into your storage network.
 - **[NeroEconomy](https://www.curseforge.com/minecraft/mc-mods/neroeconomy)**: buy the Courier skin in the Skin Studio.
+- **[NeroColonies](https://www.curseforge.com/minecraft/mc-mods/nerocolonies)**: your colony can build a Robot Workshop that charges and mends your companions.
 - **[NeroMaps](https://www.curseforge.com/minecraft/mc-mods/neromaps)**: see your companions, their battery range and a pin for any that are lost.
 - **[NeroQuests](https://www.curseforge.com/minecraft/mc-mods/neroquests)**: follow the Companion Log quest chapter.
 

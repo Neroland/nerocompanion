@@ -1,0 +1,170 @@
+{
+  "name": "blueprint.nerocompanion.robot_workshop_1",
+  "category": "industry",
+  "stage": "settled",
+  "priority": 75,
+  "max": 1,
+  "level": 1,
+  "upgrade_to": "nerocompanion:robot_workshop_2",
+  "unlocks": [],
+  "roles": [],
+  "capacity": {"housing": 0, "storage": 0, "jobs": 0},
+  "palette": {
+    "#": "nerocolonies:planning_table",
+    "A": "nerocompanion:charging_pad[charging=false,powered=false]",
+    "B": "nerocompanion:hand_crank_charger[cranking=false,facing=east]",
+    "C": "nerolandcore:ferronickel_block",
+    "D": "nerolandcore:iridium_block",
+    "E": "nerolandcore:nero_alloy_block",
+    "F": "nerolandcore:plasma_glass_block",
+    "G": "nerolandcore:starsteel_block",
+    "H": "nerolandcore:void_crystal_block",
+    "_": "minecraft:air"
+  },
+  "layers": [
+    [
+      "CCGGCCCGGCC",
+      "CDGGCCCGGDC",
+      "CCGECCCEGCC",
+      "CCGECCCEGCC",
+      "CCGECCCEGCC",
+      "CCGECCCEGCC",
+      "CCGECCCEGCC",
+      "CDGECCCEGDC",
+      "GGGECCCEGGG"
+    ],
+    [
+      "___________",
+      "_EEEEEEEEE_",
+      "_EB_____#E_",
+      "_E_______E_",
+      "_E_A___A_E_",
+      "_E_______E_",
+      "_E_______E_",
+      "_DG_____GD_",
+      "___________"
+    ],
+    [
+      "___________",
+      "_EDFFDFFDE_",
+      "_F_______F_",
+      "_F_______F_",
+      "_E_______E_",
+      "_F_______F_",
+      "_F_______F_",
+      "_EG_____GE_",
+      "___________"
+    ],
+    [
+      "___________",
+      "_EDFFDFFDE_",
+      "_D_______D_",
+      "_D_______D_",
+      "_E___H___E_",
+      "_D_______D_",
+      "GD_______DG",
+      "GEG_____GEG",
+      "___________"
+    ],
+    [
+      "...........",
+      ".EDFFDFFDE.",
+      ".D.......D.",
+      ".D.......D.",
+      ".EHCCCCCHE.",
+      ".D.......D.",
+      ".D.......D.",
+      "HEGGGGGGGEH",
+      "..........."
+    ],
+    [
+      "...........",
+      ".EEDDDDDEE.",
+      ".DD.....DD.",
+      ".DD.....DD.",
+      ".EE.....EE.",
+      ".DD.....DD.",
+      ".DD.....DD.",
+      ".EEHDDDHEE.",
+      "..........."
+    ],
+    [
+      "...........",
+      "..EEDDDEE..",
+      "..DD...DD..",
+      "..DD...DD..",
+      "..EE...EE..",
+      "..DD...DD..",
+      "..DD...DD..",
+      "..EEDDDEE..",
+      "..........."
+    ],
+    [
+      "...........",
+      "...EEEEE...",
+      "...DFFFD...",
+      "...DFFFD...",
+      "...EEEEE...",
+      "...DFFFD...",
+      "...DFFFD...",
+      "...EEEEE...",
+      "..........."
+    ],
+    [
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      ".....G.....",
+      "..........."
+    ],
+    [
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      ".....G.....",
+      "..........."
+    ],
+    [
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      ".....H.....",
+      "..........."
+    ],
+    [
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "...........",
+      "..........."
+    ]
+  ],
+  "materials": [
+    {"item": "nerolandcore:nero_alloy_block", "count": 41},
+    {"item": "nerolandcore:iridium_block", "count": 39},
+    {"item": "nerolandcore:plasma_glass_block", "count": 32},
+    {"item": "nerolandcore:ferronickel_block", "count": 27},
+    {"item": "nerolandcore:starsteel_block", "count": 21},
+    {"item": "nerolandcore:void_crystal_block", "count": 8},
+    {"item": "nerocompanion:charging_pad", "count": 2},
+    {"item": "nerocolonies:planning_table", "count": 1},
+    {"item": "nerocompanion:hand_crank_charger", "count": 1}
+  ],
+  "rotate": true
+}
