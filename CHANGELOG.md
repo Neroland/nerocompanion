@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.18.0] - 2027-01-01
+## [0.18.0] - 2027-01-02
 
 ### Added
 
@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Builds against Nerospace 2.25.3 and NeoForge 26.4.1.9-beta on Minecraft 26.4.1.
+- Requires Neroland Core 1.44.0.
+- Builds against NeroColonies 2.0.0, Nerospace 2.26.0, NeroEconomy 0.17.0, NeroFactions 0.17.0 and NeoForge
+  26.4.1.9-beta on Minecraft 26.4.1.
 
 ### Fixed
 

@@ -22,7 +22,7 @@
   take the colony's shared power; none of them has an owner of its own. Never a Squad Beacon. A new companion type
   joins the work through NeroColonies' entity tag `nerocolonies:repairable`. No Java or manifest dependency on
   NeroColonies, and nothing is stored.
-- Version: **0.18.0** (`mod_version`; Core pin 1.41.1). 0.17.0 gives block textures the Neroland block
+- Version: **0.18.0** (`mod_version`; Core pin 1.44.0). 0.17.0 gives block textures the Neroland block
   style. 0.16.0 adds squads (`squad/`): pure `OrderEngine` over `OrderList`
   (first rule that fits wins, once a second in the scheduler pass), `SquadOrders` (an overlay on one companion; its saved
   mode is never changed) and the player-keyed store `SquadLedger` (erased, exported, retained with the rest). Rules only
